@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypingMaster Pro — Touch Typing Course, Review, Tests &amp; Statistics</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-app: #edf2f7;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f4f7fb;
+      --bg-sidebar: #f0f4f9;
+      --bg-sidebar-border: #d0dbe8;
+      --bg-sidebar-hover: #e2eaf3;
+      --bg-sidebar-active: #dce8f8;
+      --text-sidebar: #1e2d3d;
+      --text-primary: #142233;
+      --text-secondary: #51667c;
+      --border-subtle: #d0dbe8;
+      --accent: #1864ab;
+      --accent-bright: #1c7ed6;
+      --accent-soft: #e7f1fb;
+      --tm-blue: #1a66b8;
+      --tm-periwinkle: #5a6ad6;
+      --tm-lime-bg: #eef7dc;
+      --good: #2b8a3e;
+      --good-bg: #d3f9d8;
+      --bad: #c92a2a;
+      --bad-bg: #ffe3e3;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+    }
+
+    .theme-dark {
+      --bg-app: #070b10;
+      --bg-surface: #0f1620;
+      --bg-surface-alt: #16202e;
+      --bg-sidebar: #0b1119;
+      --bg-sidebar-border: #203044;
+      --bg-sidebar-hover: #172333;
+      --bg-sidebar-active: #1a3759;
+      --text-sidebar: #dbe7f3;
+      --text-primary: #e9f1f8;
+      --text-secondary: #8ea4bc;
+      --border-subtle: #24364a;
+      --accent: #4dabf7;
+      --accent-bright: #74c0fc;
+      --accent-soft: #162d47;
+      --tm-blue: #1c7ed6;
+      --tm-lime-bg: #152418;
+      --good: #4ade80;
+      --good-bg: #10331e;
+      --bad: #f87171;
+      --bad-bg: #3e1518;
+      --warn: #fbbf24;
+      --warn-bg: #3a2a0b;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    .surface { background: var(--bg-surface); border: 1px solid var(--border-subtle); }
+    .surface-alt { background: var(--bg-surface-alt); border: 1px solid var(--border-subtle); }
+
+    /* Classic TypingMaster Pro Right Sidebar */
+    .tm-sidebar {
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--bg-sidebar-border);
+      color: var(--text-sidebar);
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-sidebar);
+      transition: background 0.14s ease, color 0.14s ease;
+      text-align: left;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+    }
+    .nav-btn:hover { background: var(--bg-sidebar-hover); }
+    .nav-btn.active {
+      background: var(--bg-sidebar-active);
+      color: var(--accent);
+      border-left-color: var(--tm-blue);
+    }
+
+    /* Classic Statistics Tab Bar (exact usr2_08.png look) */
+    .tm-tab {
+      padding: 0.5rem 2.2rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 0.4rem 0.4rem 0 0;
+      cursor: pointer;
+      border: 1px solid var(--border-subtle);
+      border-bottom: none;
+      background: var(--bg-surface-alt);
+      color: var(--text-secondary);
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tm-tab.active {
+      background: var(--tm-blue);
+      color: #ffffff;
+      border-color: var(--tm-blue);
+    }
+
+    /* Review screen subtle TypingMaster Pro gradient card (usr2_06.gif) */
+    .tm-review-card {
+      background: linear-gradient(180deg, var(--bg-surface) 0%, var(--tm-lime-bg) 100%);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Finger zone colors matching TypingMaster 12 dark/light keyboards */
+    .fz-lp { --fz-bg: #f8d7da; --fz-bd: #dc8690; --fz-tx: #6e1a24; }
+    .fz-lr { --fz-bg: #fdebd0; --fz-bd: #e3b261; --fz-tx: #6e450a; }
+    .fz-lm { --fz-bg: #d4edda; --fz-bd: #6ec081; --fz-tx: #14532d; }
+    .fz-li { --fz-bg: #d1ecf1; --fz-bd: #5fb0c4; --fz-tx: #0c4a6e; }
+    .fz-ri { --fz-bg: #e2dcf9; --fz-bd: #9487db; --fz-tx: #2e1f70; }
+    .fz-rm { --fz-bg: #d4edda; --fz-bd: #6ec081; --fz-tx: #14532d; }
+    .fz-rr { --fz-bg: #fdebd0; --fz-bd: #e3b261; --fz-tx: #6e450a; }
+    .fz-rp { --fz-bg: #f8d7da; --fz-bd: #dc8690; --fz-tx: #6e1a24; }
+    .fz-th { --fz-bg: #e5ecf4; --fz-bd: #a2b6cb; --fz-tx: #1e3a5f; }
+
+    .theme-dark .fz-lp { --fz-bg: #3b1c22; --fz-bd: #7f3241; --fz-tx: #f8b4be; }
+    .theme-dark .fz-lr { --fz-bg: #3c2b14; --fz-bd: #856028; --fz-tx: #fbd38d; }
+    .theme-dark .fz-lm { --fz-bg: #153520; --fz-bd: #2e7d47; --fz-tx: #8ce99a; }
+    .theme-dark .fz-li { --fz-bg: #142f42; --fz-bd: #2a6d96; --fz-tx: #74c0fc; }
+    .theme-dark .fz-ri { --fz-bg: #261f47; --fz-bd: #55489c; --fz-tx: #c5b3f8; }
+    .theme-dark .fz-rm { --fz-bg: #153520; --fz-bd: #2e7d47; --fz-tx: #8ce99a; }
+    .theme-dark .fz-rr { --fz-bg: #3c2b14; --fz-bd: #856028; --fz-tx: #fbd38d; }
+    .theme-dark .fz-rp { --fz-bg: #3b1c22; --fz-bd: #7f3241; --fz-tx: #f8b4be; }
+    .theme-dark .fz-th { --fz-bg: #212529; --fz-bd: #495057; --fz-tx: #dee2e6; }
+
+    .vk-key {
+      background: var(--fz-bg, var(--bg-surface-alt));
+      border: 1.5px solid var(--fz-bd, var(--border-subtle));
+      color: var(--fz-tx, var(--text-primary));
+      border-radius: 0.35rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 2.45rem;
+      user-select: none;
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.1s ease, background 0.1s ease;
+      box-shadow: 0 2px 0 rgba(0,0,0,0.12);
+    }
+    .vk-key.home-bump::after {
+      content: '';
+      width: 0.55rem; height: 2px; border-radius: 2px;
+      background: currentColor; opacity: 0.75;
+      position: absolute; bottom: 4px;
+    }
+    .vk-key.target {
+      background: #1a66b8 !important;
+      border-color: #63b3ed !important;
+      color: #ffffff !important;
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 3px rgba(26, 102, 184, 0.42), 0 0 12px rgba(77, 171, 247, 0.5);
+      z-index: 2;
+    }
+    .vk-key.target-shift {
+      background: #d97706 !important;
+      border-color: #fcd34d !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.38);
+    }
+    .vk-key.pressed-good {
+      background: #2b8a3e !important;
+      border-color: #8ce99a !important;
+      color: #ffffff !important;
+      transform: translateY(1px);
+    }
+    .vk-key.pressed-bad {
+      background: #c92a2a !important;
+      border-color: #ffa8a8 !important;
+      color: #ffffff !important;
+      animation: keyShake 0.16s linear;
+    }
+    .vk-key.no-zone {
+      --fz-bg: var(--bg-surface-alt);
+      --fz-bd: var(--border-subtle);
+      --fz-tx: var(--text-primary);
+    }
+    @keyframes keyShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      75% { transform: translateX(3px); }
+    }
+
+    /* Split keyboard gap indicator */
+    .kb-gap { width: 10px; shrink: 0; }
+
+    /* Typing text display matching v12dark-lesson.png */
+    .drill-text {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: clamp(1.2rem, 2.25vw, 1.65rem);
+      line-height: 2.05;
+      letter-spacing: 0.02em;
+      word-spacing: 0.08em;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .ch-pending { color: var(--text-secondary); opacity: 0.85; }
+    .ch-current {
+      color: #4dabf7;
+      border-bottom: 3px solid #1a66b8;
+      background: rgba(26, 102, 184, 0.16);
+      font-weight: 700;
+      border-radius: 2px;
+    }
+    .ch-correct { color: #2b8a3e; font-weight: 600; }
+    .theme-dark .ch-correct { color: #69db7c; }
+    .ch-wrong { color: #e03131; background: rgba(224,49,49,0.2); border-radius: 2px; text-decoration: underline; }
+
+    /* Stepped ascending Progress Bar (exact TypingMaster "Your Progress") */
+    .step-bar {
+      flex: 1;
+      border-radius: 2px 2px 0 0;
+      background: rgba(120, 140, 160, 0.25);
+      transition: background 0.2s ease;
+    }
+    .step-bar.filled { background: #1c7ed6; }
+    .theme-dark .step-bar.filled { background: #4dabf7; }
+
+    /* Hand finger indicator */
+    .finger-dot { transition: fill 0.12s ease, opacity 0.12s ease; }
+    .finger-dot.active { fill: #1c7ed6 !important; opacity: 1 !important; filter: drop-shadow(0 0 6px rgba(28,126,214,0.85)); }
+    .finger-dot.active-shift { fill: #f59e0b !important; opacity: 1 !important; filter: drop-shadow(0 0 6px rgba(245,158,11,0.85)); }
+
+    #typing-input-capture { position: fixed; top: -9999px; left: -9999px; opacity: 0; pointer-events: none; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      #certificate-print-area { display: block !important; border: 8px double #1a66b8 !important; padding: 2.5rem !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <input id="typing-input-capture" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typing capture input" />
+
+  <!-- Classic Top Window Bar -->
+  <header class="no-print surface border-b px-3 sm:px-5 py-2 flex items-center justify-between gap-3 sticky top-0 z-30">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="mobile-menu-btn" class="lg:hidden p-1.5 rounded-lg surface-alt" aria-label="Open menu">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+      </button>
+      <div class="w-7 h-7 rounded-full bg-[#1a66b8] text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0">T</div>
+      <div class="min-w-0">
+        <h1 class="font-extrabold text-sm tracking-tight truncate">TypingMaster Pro</h1>
+        <p id="header-subtitle" class="text-[11px] truncate" style="color: var(--text-secondary);">Touch Typing Course • 12 Lessons</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <div class="hidden md:flex items-center gap-2.5 px-3 py-1 rounded-md surface-alt text-xs">
+        <span style="color: var(--text-secondary);">Goal:</span>
+        <span id="header-goal" class="font-bold mono">40 WPM / 96%</span>
+        <span class="w-px h-3.5" style="background: var(--border-subtle);"></span>
+        <span style="color: var(--text-secondary);">Avg:</span>
+        <span id="header-avg" class="font-bold mono" style="color: var(--accent);">0 WPM</span>
+      </div>
+      <button id="sound-toggle-btn" class="p-1.5 rounded-md surface-alt hover:opacity-90 cursor-pointer" title="Toggle Sounds">
+        <i id="sound-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+      </button>
+      <button id="theme-toggle-btn" class="px-2.5 py-1.5 rounded-md surface-alt hover:opacity-90 text-xs font-bold flex items-center gap-1.5 cursor-pointer" title="Toggle Classic Light / Dark Lesson Mode">
+        <i id="theme-icon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline" id="theme-label">Dark Mode</span>
+      </button>
+      <button id="user-profile-btn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-md surface-alt text-xs font-bold cursor-pointer">
+        <span class="w-5 h-5 rounded-full bg-[#1a66b8] text-white flex items-center justify-center text-[10px]" id="user-avatar">S</span>
+        <span id="user-name-label" class="hidden sm:inline max-w-[90px] truncate">Student</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Shell: Left Main Workspace + Right Classic TypingMaster Pro Menu -->
+  <div class="flex-1 flex flex-col lg:flex-row relative">
+
+    <main class="flex-1 min-w-0 p-3 sm:p-5 lg:p-6 max-w-6xl mx-auto w-full">
+
+      <!-- 1. STUDYING (COURSE) -->
+      <section id="view-studying" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Studying</h2>
+            <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">Follow the classic TypingMaster Pro 12-lesson Touch Typing Course or switch courses below.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="course-tabs"></div>
+        </div>
+
+        <div class="surface rounded-xl p-4 sm:p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent);" id="active-course-badge">Core Curriculum</span>
+              <h3 class="text-lg font-bold mt-1" id="active-course-title">Touch Typing Course</h3>
+              <p class="text-xs" style="color: var(--text-secondary);" id="active-course-desc"></p>
+            </div>
+            <div class="flex items-center gap-4 shrink-0">
+              <div class="text-right">
+                <div class="text-2xl font-extrabold mono" style="color: var(--accent);" id="course-progress-pct">0%</div>
+                <div class="text-[11px]" style="color: var(--text-secondary);" id="course-progress-text">0 / 0 exercises</div>
+              </div>
+              <button id="continue-course-btn" class="px-4 py-2.5 rounded-lg bg-[#1a66b8] hover:bg-[#155499] text-white text-sm font-bold flex items-center gap-2 cursor-pointer shadow-sm">
+                <i data-lucide="play" class="w-4 h-4"></i> Continue
+              </button>
+            </div>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background: var(--bg-surface-alt);">
+            <div id="course-progress-bar" class="h-full bg-[#1a66b8] transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 space-y-1.5" id="lessons-list"></div>
+          <div class="lg:col-span-7">
+            <div class="surface rounded-xl p-4 sm:p-5 shadow-sm lg:sticky lg:top-20" id="lesson-detail-panel"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. REVIEW (EXACT TYPINGMASTER PRO usr2_06.gif LAYOUT!) -->
+      <section id="view-review" class="hidden space-y-4">
+        <div class="tm-review-card rounded-xl p-5 sm:p-6 shadow-sm space-y-6">
+          <div class="flex items-center justify-between">
+            <h2 class="text-2xl font-bold tracking-tight" style="color: var(--good);">Review</h2>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded surface" style="color: var(--text-secondary);">Adaptive Key Practice</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+            <!-- Step 1 -->
+            <div class="flex items-start gap-2.5">
+              <span class="text-5xl font-extrabold leading-none opacity-25 select-none">1</span>
+              <div class="space-y-2 flex-1">
+                <h3 class="text-sm font-bold" style="color: var(--good);">Keys to Review</h3>
+                <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <input type="radio" name="rev-keys-mode" value="difficult" checked class="accent-[#1a66b8]" />
+                  <span>Difficult keys</span>
+                  <span id="rev-difficult-preview" class="mono font-bold text-amber-600 ml-auto">none yet</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <input type="radio" name="rev-keys-mode" value="studied" class="accent-[#1a66b8]" />
+                  <span>Studied keys</span>
+                  <span id="rev-studied-preview" class="mono font-bold ml-auto" style="color: var(--text-secondary);">asdf</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <input type="radio" name="rev-keys-mode" value="custom" class="accent-[#1a66b8]" />
+                  <span>Choose keys</span>
+                </label>
+                <input id="rev-custom-keys" type="text" placeholder="e.g. erui" maxlength="12" class="w-full rounded-md surface px-2.5 py-1.5 text-xs mono outline-none focus:ring-2 focus:ring-blue-500" />
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="flex items-start gap-2.5">
+              <span class="text-5xl font-extrabold leading-none opacity-25 select-none">2</span>
+              <div class="space-y-2 flex-1">
+                <h3 class="text-sm font-bold" style="color: var(--good);">Method of Review</h3>
+                <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <input type="radio" name="rev-method" value="keyboard" checked class="accent-[#1a66b8]" />
+                  <span>Keyboard drill</span>
+                </label>
+                <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <input type="radio" name="rev-method" value="word" class="accent-[#1a66b8]" />
+                  <span>Word drill</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                    <input type="radio" name="rev-method" value="game" class="accent-[#1a66b8]" />
+                    <span>Game</span>
+                  </label>
+                  <select id="rev-game-select" class="flex-1 rounded-md surface px-2 py-1 text-xs font-semibold">
+                    <option value="clouds">Clouds</option>
+                    <option value="bubbles">Bubbles</option>
+                    <option value="wordtris">WordTris</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="flex items-start gap-2.5">
+              <span class="text-5xl font-extrabold leading-none opacity-25 select-none">3</span>
+              <div class="flex-1 space-y-2 pt-1">
+                <h3 class="text-sm font-bold" style="color: var(--good);">Begin Session</h3>
+                <button id="rev-start-btn" class="w-full py-2.5 rounded-lg bg-[#1a66b8] hover:bg-[#155499] text-white text-sm font-bold shadow-sm cursor-pointer">
+                  Start review
+                </button>
+                <p class="text-[11px]" style="color: var(--text-secondary);">Targets your weakest keys automatically based on live session accuracy.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- All Difficult Keys Bar Chart (exact usr2_06.gif bottom chart) -->
+          <div class="space-y-1.5 pt-2">
+            <h3 class="text-sm font-bold">All Difficult Keys</h3>
+            <div class="surface rounded-lg p-3 relative h-52">
+              <canvas id="chart-difficult-keys"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2B. INTERACTIVE GUIDE / TIP / BASICS CHAPTER (Exact TypingMaster Pro X.1 / X.4 / X.6 Info Cards) -->
+      <section id="view-guide" class="hidden space-y-4">
+        <div class="surface rounded-xl p-5 sm:p-7 shadow-sm space-y-5">
+          <div class="flex items-start justify-between gap-3 border-b pb-4" style="border-color: var(--border-subtle);">
+            <div>
+              <span id="guide-badge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Tip</span>
+              <h2 id="guide-title" class="text-2xl font-extrabold mt-1">Touch Typing Basics</h2>
+              <p id="guide-subtitle" class="text-xs sm:text-sm" style="color: var(--text-secondary);">Lesson 1 • Chapter 1.1</p>
+            </div>
+            <button id="guide-back-btn" class="px-3 py-1.5 rounded-md surface-alt text-xs font-bold cursor-pointer">Course</button>
+          </div>
+
+          <div id="guide-body" class="space-y-4 text-sm leading-relaxed"></div>
+
+          <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--border-subtle);">
+            <button id="guide-prev-btn" class="px-4 py-2 rounded-lg surface-alt text-xs font-bold cursor-pointer">◂ Previous</button>
+            <button id="guide-next-btn" class="px-5 py-2.5 rounded-lg bg-[#1a66b8] hover:bg-[#155499] text-white text-xs font-bold cursor-pointer">Mark Complete &amp; Next ▸</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. ACTIVE LESSON / DRILL (EXACT v12dark-lesson.png LAYOUT!) -->
+      <section id="view-drill" class="hidden space-y-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Left Main Typing Area -->
+          <div class="lg:col-span-9 flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <!-- Instruction strip with green icon -->
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
+                  <span class="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center text-[10px]">▸</span>
+                  <span id="drill-tip-text">Type the whole sentence and continue smoothly</span>
+                </div>
+                <select id="drill-duration-override" class="text-[11px] font-bold rounded surface-alt px-2 py-1 cursor-pointer">
+                  <option value="default">Lesson time</option>
+                  <option value="60">1:00</option>
+                  <option value="120">2:00</option>
+                  <option value="180">3:00</option>
+                  <option value="300">5:00</option>
+                </select>
+              </div>
+
+              <!-- Big clean typing display box with blue ▸ arrow -->
+              <div id="drill-text-card" class="surface rounded-xl p-4 sm:p-6 relative cursor-text min-h-[135px] flex flex-col justify-center">
+                <div class="flex items-start gap-2.5">
+                  <span class="text-[#1c7ed6] text-2xl font-extrabold leading-none mt-1.5 select-none">▸</span>
+                  <div id="drill-text-display" class="drill-text select-none flex-1"></div>
+                </div>
+                <div id="drill-pause-overlay" class="hidden absolute inset-0 rounded-xl bg-black/55 backdrop-blur-[2px] flex items-center justify-center z-10">
+                  <div class="surface rounded-xl px-6 py-4 text-center shadow-xl">
+                    <p class="font-bold text-base mb-2">Session Paused</p>
+                    <button id="drill-resume-btn" class="px-5 py-2 rounded-lg bg-[#1a66b8] text-white text-sm font-bold cursor-pointer">Resume</button>
+                  </div>
+                </div>
+                <div class="mt-3 pt-2 border-t flex items-center justify-between text-[11px]" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+                  <span id="drill-title" class="font-semibold truncate">Lesson 1</span>
+                  <span class="mono font-bold" id="drill-char-counter">0 / 0</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Split Color-Coded Virtual Keyboard + Hands Below -->
+            <div id="drill-keyboard-card" class="surface rounded-xl p-3 sm:p-4 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2">
+                  <span class="font-bold" style="color: var(--text-secondary);">Next:</span>
+                  <span id="next-key-badge" class="mono font-extrabold px-2 py-0.5 rounded bg-[#1a66b8] text-white">F</span>
+                  <span id="next-finger-label" class="font-semibold">Left Index Finger</span>
+                </div>
+                <span id="shift-hint-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Hold Shift</span>
+              </div>
+
+              <div id="virtual-keyboard" class="space-y-1.5 overflow-x-auto pb-1"></div>
+
+              <!-- Classic Two-Hand Overlay with Glowing Blue Finger Dot -->
+              <div id="hand-guide-container" class="flex items-center justify-center gap-8 sm:gap-16 pt-1">
+                <svg viewBox="0 0 180 86" class="w-36 sm:w-44 h-auto" aria-label="Left hand guide">
+                  <rect x="34" y="44" width="102" height="38" rx="16" fill="var(--bg-surface-alt)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                  <rect class="finger-dot" data-finger="LP" x="30" y="20" width="18" height="36" rx="9" fill="#c79579" opacity="0.45" />
+                  <rect class="finger-dot" data-finger="LR" x="54" y="9" width="19" height="46" rx="9.5" fill="#c79579" opacity="0.45" />
+                  <rect class="finger-dot" data-finger="LM" x="79" y="4" width="20" height="51" rx="10" fill="#c79579" opacity="0.45" />
+                  <rect class="finger-dot" data-finger="LI" x="105" y="12" width="20" height="43" rx="10" fill="#c79579" opacity="0.45" />
+                  <rect class="finger-dot" data-finger="TH" x="130" y="42" width="32" height="17" rx="8.5" transform="rotate(24 130 42)" fill="#c79579" opacity="0.45" />
+                  <text x="85" y="69" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-secondary)">LEFT</text>
+                </svg>
+                <svg viewBox="0 0 180 86" class="w-36 sm:w-44 h-auto" aria-label="Right hand guide">
+                  <rect x="44" y="44" width="102" height="38" rx="16" fill="var(--bg-surface-alt)" stroke="var(--border-subtle)" stroke-width="1.5" />
+                  <rect class="finger-dot" data-finger="TH" x="22" y="56" width="32" height="17" rx="8.5" transform="rotate(-24 22 56)" fill="#c79579" opacity="0.45" />
+                  <rect class="finger-dot" data-finger="RI" x="55" y="12" width="20" height="43" rx="10" fill="#c79579" opacity="0.45" />
+                  <rect class="finger-dot" data-finger="RM" x="81" y="4" width="20" height="51" rx="10" fill="#c79579" opacity="0.45" />
+                  <rect class="finger-dot" data-finger="RR" x="107" y="9" width="19" height="46" rx="9.5" fill="#c79579" opacity="0.45" />
+                  <rect class="finger-dot" data-finger="RP" x="132" y="20" width="18" height="36" rx="9" fill="#c79579" opacity="0.45" />
+                  <text x="95" y="69" text-anchor="middle" font-size="9" font-weight="700" fill="var(--text-secondary)">RIGHT</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Classic Right Drill Status Panel (exact v12dark-lesson.png!) -->
+          <div class="lg:col-span-3 surface rounded-xl p-4 flex flex-col justify-between gap-4">
+            <div class="space-y-5">
+              <!-- Stepped Ascending "Your Progress" Bar -->
+              <div>
+                <div class="flex items-center gap-1.5 text-xs font-bold mb-3">
+                  <span class="w-4 h-4 rounded-sm bg-[#1a66b8] text-white flex items-center justify-center text-[9px]">↗</span>
+                  <span>Your Progress</span>
+                </div>
+                <div id="step-progress-bars" class="flex items-end gap-1.5 h-24 px-1"></div>
+              </div>
+
+              <!-- Big Crisp Countdown Time -->
+              <div class="pt-2 border-t" style="border-color: var(--border-subtle);">
+                <div class="text-xs font-bold" style="color: var(--text-secondary);">Time</div>
+                <div id="live-timer" class="text-3xl font-extrabold mono mt-0.5">05:00</div>
+              </div>
+
+              <!-- Compact Live Speed & Accuracy -->
+              <div class="grid grid-cols-2 gap-2 text-center">
+                <div class="surface-alt rounded-lg p-2">
+                  <div class="text-[10px] font-bold uppercase" style="color: var(--text-secondary);">Net WPM</div>
+                  <div id="live-net-wpm" class="text-xl font-extrabold mono text-emerald-600">0</div>
+                  <div class="text-[10px]" style="color: var(--text-secondary);">Gross <span id="live-gross-wpm" class="mono font-bold">0</span></div>
+                </div>
+                <div class="surface-alt rounded-lg p-2">
+                  <div class="text-[10px] font-bold uppercase" style="color: var(--text-secondary);">Accuracy</div>
+                  <div id="live-accuracy" class="text-xl font-extrabold mono">100%</div>
+                  <div class="text-[10px]" style="color: var(--text-secondary);">Err <span id="live-errors" class="mono font-bold text-red-500">0</span></div>
+                </div>
+              </div>
+              <div class="text-[11px] text-center" style="color: var(--text-secondary);" id="drill-course-label"></div>
+            </div>
+
+            <!-- Classic Next / Pause / Cancel Buttons at Bottom Right -->
+            <div class="space-y-2 pt-2">
+              <button id="drill-finish-early-btn" class="w-full py-2.5 rounded-md bg-[#1a66b8] hover:bg-[#155499] text-white text-xs font-bold cursor-pointer">Next / Results</button>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="drill-pause-btn" class="py-2 rounded-md surface-alt text-xs font-bold cursor-pointer"><span id="drill-pause-text">Pause</span></button>
+                <button id="drill-back-btn" class="py-2 rounded-md bg-slate-500 hover:bg-slate-600 text-white text-xs font-bold cursor-pointer">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. RESULTS ("Understanding Results") -->
+      <section id="view-results" class="hidden space-y-4">
+        <div class="surface rounded-xl p-5 sm:p-7 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-4" style="border-color: var(--border-subtle);">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="res-status-badge" class="text-xs font-bold uppercase px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Goal Reached!</span>
+                <span class="text-xs" style="color: var(--text-secondary);" id="res-timestamp"></span>
+              </div>
+              <h2 class="text-2xl font-extrabold mt-1" id="res-title">Exercise Completed</h2>
+              <p class="text-xs sm:text-sm" style="color: var(--text-secondary);" id="res-subtitle"></p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button id="res-retry-btn" class="px-4 py-2 rounded-lg surface-alt text-xs font-bold cursor-pointer">Retry</button>
+              <button id="res-cert-btn" class="hidden px-4 py-2 rounded-lg surface-alt text-xs font-bold cursor-pointer">Certificate</button>
+              <button id="res-next-btn" class="px-5 py-2 rounded-lg bg-[#1a66b8] text-white text-xs font-bold cursor-pointer">Next Exercise ▸</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="surface-alt rounded-xl p-4 text-center">
+              <div class="text-xs font-semibold" style="color: var(--text-secondary);">Net Speed</div>
+              <div class="text-3xl font-extrabold mono mt-1 text-emerald-600" id="res-net-wpm">0</div>
+              <div class="text-[11px]" style="color: var(--text-secondary);">wpm</div>
+            </div>
+            <div class="surface-alt rounded-xl p-4 text-center">
+              <div class="text-xs font-semibold" style="color: var(--text-secondary);">Gross Speed</div>
+              <div class="text-3xl font-extrabold mono mt-1" style="color: var(--accent);" id="res-gross-wpm">0</div>
+              <div class="text-[11px]" style="color: var(--text-secondary);">raw wpm</div>
+            </div>
+            <div class="surface-alt rounded-xl p-4 text-center">
+              <div class="text-xs font-semibold" style="color: var(--text-secondary);">Accuracy</div>
+              <div class="text-3xl font-extrabold mono mt-1" id="res-accuracy">100%</div>
+              <div class="text-[11px]" style="color: var(--text-secondary);" id="res-errors-label">0 errors</div>
+            </div>
+            <div class="surface-alt rounded-xl p-4 text-center">
+              <div class="text-xs font-semibold" style="color: var(--text-secondary);">Time Used</div>
+              <div class="text-3xl font-extrabold mono mt-1" id="res-time">00:00</div>
+              <div class="text-[11px]" style="color: var(--text-secondary);" id="res-chars-label">0 chars</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="surface-alt rounded-xl p-4 space-y-2">
+              <h3 class="text-sm font-bold">Difficult Keys This Session</h3>
+              <div id="res-difficult-keys" class="space-y-2 text-xs"></div>
+              <button id="res-train-weak-btn" class="hidden mt-2 w-full py-2 rounded-lg bg-amber-500 text-white text-xs font-bold cursor-pointer">Practice Difficult Keys</button>
+            </div>
+            <div class="surface-alt rounded-xl p-4 space-y-2">
+              <h3 class="text-sm font-bold">Mistyped Words</h3>
+              <div id="res-wrong-words" class="flex flex-wrap gap-1.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. TYPING TEST -->
+      <section id="view-test" class="hidden space-y-4">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">Typing Test</h2>
+          <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">Take a built-in timed test or paste your own custom text with a WPM pass limit.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 surface rounded-xl p-4 sm:p-5 space-y-3 shadow-sm">
+            <h3 class="font-bold text-sm">1. Test Text</h3>
+            <div class="space-y-2" id="test-passages-list"></div>
+            <div class="pt-2 border-t" style="border-color: var(--border-subtle);">
+              <label class="flex items-center gap-2 text-xs font-bold mb-1.5">
+                <input type="radio" name="test-source" value="custom" id="custom-passage-radio" class="accent-[#1a66b8]" />
+                Custom Text
+              </label>
+              <textarea id="custom-test-text" rows="3" placeholder="Paste any custom paragraph for your test..." class="w-full rounded-lg surface-alt p-2.5 text-xs outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 surface rounded-xl p-4 sm:p-5 space-y-4 shadow-sm h-fit">
+            <div>
+              <h3 class="font-bold text-sm mb-2">2. Duration</h3>
+              <div class="grid grid-cols-3 gap-2" id="test-duration-grid"></div>
+            </div>
+            <div>
+              <label class="text-xs font-bold flex justify-between mb-1">
+                <span>WPM Pass Limit</span>
+                <span class="mono" id="test-pass-val">35 WPM</span>
+              </label>
+              <input id="test-pass-limit" type="range" min="15" max="90" step="5" value="35" class="w-full accent-[#1a66b8]" />
+            </div>
+            <button id="start-test-btn" class="w-full py-2.5 rounded-lg bg-[#1a66b8] hover:bg-[#155499] text-white font-bold text-sm cursor-pointer shadow-sm">Start Test</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. GAMES (BUBBLES, CLOUDS, WORDTRIS, ABC SPRINT) -->
+      <section id="view-games" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Games</h2>
+            <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">Classic TypingMaster Pro arcade games: Bubbles, Clouds, WordTris, and ABC Sprint.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="game-selector-tabs"></div>
+        </div>
+
+        <!-- Bubbles -->
+        <div id="game-panel-bubbles" class="surface rounded-xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded surface-alt">Score: <span id="bub-score" class="mono text-blue-600">0</span></span>
+              <span class="px-2.5 py-1 rounded surface-alt">Level: <span id="bub-level" class="mono">1</span></span>
+              <span class="px-2.5 py-1 rounded surface-alt">Lives: <span id="bub-lives" class="mono text-red-500">5</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="bub-mode" class="text-xs font-bold rounded surface-alt px-2.5 py-1.5">
+                <option value="all">All Letters (A–Z)</option>
+                <option value="home">Home Row (ASDFJKL;)</option>
+                <option value="top">Top Row (QWERTYUIOP)</option>
+                <option value="numbers">Numbers (0–9)</option>
+              </select>
+              <button id="bub-start-btn" class="px-4 py-1.5 rounded bg-[#1a66b8] text-white text-xs font-bold cursor-pointer">Start</button>
+            </div>
+          </div>
+          <div class="relative w-full h-80 rounded-lg overflow-hidden border" style="border-color: var(--border-subtle); background: linear-gradient(180deg, #dbeafe 0%, #7dd3fc 55%, #0369a1 100%);">
+            <canvas id="bubbles-canvas" class="w-full h-full block"></canvas>
+            <div id="bub-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/55 text-white p-4 text-center">
+              <h3 class="text-2xl font-extrabold mb-1">Bubbles</h3>
+              <p class="text-xs opacity-90 max-w-sm mb-3">Pop rising letter bubbles by pressing their key before they reach the top!</p>
+              <button id="bub-overlay-btn" class="px-5 py-2 rounded-lg bg-[#1a66b8] font-bold text-sm cursor-pointer">Play Bubbles</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Clouds (Classic TypingMaster Pro Cloud Race!) -->
+        <div id="game-panel-clouds" class="hidden surface rounded-xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded surface-alt">Score: <span id="cl-score" class="mono text-blue-600">0</span></span>
+              <span class="px-2.5 py-1 rounded surface-alt">Cleared: <span id="cl-count" class="mono text-emerald-600">0</span></span>
+              <span class="px-2.5 py-1 rounded surface-alt">Missed: <span id="cl-missed" class="mono text-red-500">0 / 5</span></span>
+            </div>
+            <button id="cl-start-btn" class="px-4 py-1.5 rounded bg-[#1a66b8] text-white text-xs font-bold cursor-pointer">Start Clouds</button>
+          </div>
+          <div class="relative w-full h-80 rounded-lg overflow-hidden border" style="border-color: var(--border-subtle); background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 65%, #e0f2fe 100%);">
+            <canvas id="clouds-canvas" class="w-full h-full block"></canvas>
+            <div id="cl-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-sky-950/55 text-white p-4 text-center">
+              <h3 class="text-2xl font-extrabold mb-1">Clouds</h3>
+              <p class="text-xs opacity-90 max-w-sm mb-3">Type the words floating inside the drifting clouds before they cross the screen!</p>
+              <button id="cl-overlay-btn" class="px-5 py-2 rounded-lg bg-[#1a66b8] font-bold text-sm cursor-pointer">Play Clouds</button>
+            </div>
+          </div>
+          <input id="cl-input" type="text" placeholder="Type cloud word here..." class="w-full rounded-lg surface-alt px-3.5 py-2 text-sm mono outline-none focus:ring-2 focus:ring-blue-500" autocomplete="off" />
+        </div>
+
+        <!-- WordTris -->
+        <div id="game-panel-wordtris" class="hidden surface rounded-xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs font-bold">
+              <span class="px-2.5 py-1 rounded surface-alt">Score: <span id="wt-score" class="mono text-blue-600">0</span></span>
+              <span class="px-2.5 py-1 rounded surface-alt">Words: <span id="wt-words" class="mono text-emerald-600">0</span></span>
+              <span class="px-2.5 py-1 rounded surface-alt">Lives: <span id="wt-lives" class="mono text-red-500">5</span></span>
+            </div>
+            <button id="wt-start-btn" class="px-4 py-1.5 rounded bg-[#1a66b8] text-white text-xs font-bold cursor-pointer">Start WordTris</button>
+          </div>
+          <div class="relative w-full h-80 rounded-lg overflow-hidden border" style="border-color: var(--border-subtle); background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);">
+            <canvas id="wordtris-canvas" class="w-full h-full block"></canvas>
+            <div id="wt-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/75 text-white p-4 text-center">
+              <h3 class="text-2xl font-extrabold mb-1">WordTris</h3>
+              <p class="text-xs opacity-90 max-w-sm mb-3">Type the falling words completely to clear them before they hit bottom.</p>
+              <button id="wt-overlay-btn" class="px-5 py-2 rounded-lg bg-[#1a66b8] font-bold text-sm cursor-pointer">Play WordTris</button>
+            </div>
+          </div>
+          <input id="wt-input" type="text" placeholder="Type falling word here..." class="w-full rounded-lg surface-alt px-3.5 py-2 text-sm mono outline-none focus:ring-2 focus:ring-blue-500" autocomplete="off" />
+        </div>
+
+        <!-- ABC Sprint -->
+        <div id="game-panel-abc" class="hidden surface rounded-xl p-6 shadow-sm space-y-5 text-center">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <select id="abc-mode" class="rounded surface-alt px-3 py-1.5 font-bold">
+              <option value="az">Forward (A → Z)</option>
+              <option value="za">Reverse (Z → A)</option>
+            </select>
+            <div class="flex gap-4 font-bold">
+              <span>Best: <span id="abc-best" class="mono text-emerald-600">—</span></span>
+              <span>Time: <span id="abc-timer" class="mono text-blue-600">0.00s</span></span>
+            </div>
+          </div>
+          <div id="abc-display" class="flex flex-wrap justify-center gap-1.5 py-2"></div>
+          <p class="text-xs" style="color: var(--text-secondary);">Type <strong id="abc-next-hint">A</strong> to start the stopwatch!</p>
+          <button id="abc-reset-btn" class="px-4 py-2 rounded-lg surface-alt text-xs font-bold cursor-pointer">Reset Sprint</button>
+        </div>
+      </section>
+
+      <!-- 7. TYPING METER (SATELLITE + BIGRAM ANALYTICS) -->
+      <section id="view-meter" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">Typing Meter</h2>
+            <p class="text-xs sm:text-sm" style="color: var(--text-secondary);">Tracks keystroke accuracy and **Bigram Analytics** (2-letter pairs) to pinpoint slow spots.</p>
+          </div>
+          <button id="meter-train-btn" class="px-4 py-2 rounded-lg bg-[#1a66b8] text-white text-xs font-bold cursor-pointer disabled:opacity-50" disabled>Train Weakest Keys</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="surface rounded-xl p-4"><div class="text-xs font-semibold" style="color: var(--text-secondary);">Keystrokes Tracked</div><div class="text-2xl font-extrabold mono mt-1" id="meter-total-keys">0</div></div>
+          <div class="surface rounded-xl p-4"><div class="text-xs font-semibold" style="color: var(--text-secondary);">Overall Accuracy</div><div class="text-2xl font-extrabold mono mt-1 text-emerald-600" id="meter-avg-acc">—</div></div>
+          <div class="surface rounded-xl p-4"><div class="text-xs font-semibold" style="color: var(--text-secondary);">Weak Keys / Bigrams</div><div class="text-2xl font-extrabold mono mt-1 text-amber-600" id="meter-weak-count">0</div></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="surface rounded-xl p-4 space-y-3">
+            <h3 class="font-bold text-sm">Individual Key Accuracy</h3>
+            <div id="meter-empty" class="text-xs py-6 text-center" style="color: var(--text-secondary);">Complete any lesson or test to unlock your live Typing Meter profile.</div>
+            <div id="meter-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5"></div>
+          </div>
+          <div class="surface rounded-xl p-4 space-y-3">
+            <h3 class="font-bold text-sm">Bigram Analytics (Problem 2-Key Pairs)</h3>
+            <div id="bigram-empty" class="text-xs py-6 text-center" style="color: var(--text-secondary);">Type more words to detect tricky letter pairs like <code>th</code>, <code>er</code>, or <code>in</code>.</div>
+            <div id="bigram-list" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. STATISTICS (EXACT usr2_08.png DUAL BAR CHARTS + TABS!) -->
+      <section id="view-stats" class="hidden space-y-0">
+        <div class="surface rounded-xl overflow-hidden shadow-sm">
+          <div class="p-4 sm:p-6 pb-0">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 class="text-2xl font-bold tracking-tight">Statistics</h2>
+              <div class="flex gap-2">
+                <button id="stats-cert-btn" class="px-3 py-1.5 rounded-md surface-alt text-xs font-bold cursor-pointer">Certificate</button>
+                <button id="stats-export-btn" class="px-3 py-1.5 rounded-md surface-alt text-xs font-bold cursor-pointer">Export JSON</button>
+              </div>
+            </div>
+            <!-- Exact TypingMaster blue tab strip -->
+            <div class="flex gap-1 border-b" style="border-color: var(--tm-blue);">
+              <button class="tm-tab active" data-stab="speed">Typing Speed</button>
+              <button class="tm-tab" data-stab="accuracy">Accuracy</button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-6 space-y-5">
+            <!-- Tab 1: Typing Speed (Dual Bar Charts with OK / Good / Great) -->
+            <div id="stab-speed" class="space-y-5">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="text-sm font-bold">Gross Speed (wpm)</h3>
+                  <span class="text-[11px] font-bold text-emerald-700">OK: 15 • Good: 25 • Great: 35+</span>
+                </div>
+                <div class="relative h-48 border rounded p-2" style="border-color: var(--border-subtle);">
+                  <canvas id="chart-gross-bars"></canvas>
+                </div>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <h3 class="text-sm font-bold">Net Speed (wpm)</h3>
+                  <span class="text-[11px] font-bold text-emerald-700">OK: 15 • Good: 25 • Great: 35+</span>
+                </div>
+                <div class="relative h-48 border rounded p-2" style="border-color: var(--border-subtle);">
+                  <canvas id="chart-net-bars"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Accuracy -->
+            <div id="stab-accuracy" class="hidden space-y-3">
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-sm font-bold">Accuracy History (%)</h3>
+                <span class="text-[11px] font-bold text-emerald-700">Goal: <span id="st-acc-goal-lbl">96%</span></span>
+              </div>
+              <div class="relative h-64 border rounded p-2" style="border-color: var(--border-subtle);">
+                <canvas id="chart-accuracy"></canvas>
+              </div>
+            </div>
+
+            <!-- Exact "▸ Progress Report" button from usr2_08.png -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <button id="toggle-progress-report-btn" class="px-4 py-2 rounded-lg border-2 border-[#1a66b8] text-[#1a66b8] font-bold text-xs hover:bg-blue-50 cursor-pointer flex items-center gap-1.5">
+                ▸ Progress Report
+              </button>
+              <div class="flex gap-4 text-xs font-bold">
+                <span>Sessions: <span id="st-sessions" class="mono">0</span></span>
+                <span>Best Net: <span id="st-best-wpm" class="mono text-emerald-600">0</span> wpm</span>
+                <span>Avg Acc: <span id="st-avg-acc" class="mono">—</span></span>
+              </div>
+            </div>
+
+            <div id="progress-report-panel" class="hidden pt-3 border-t overflow-x-auto" style="border-color: var(--border-subtle);">
+              <table class="w-full text-xs text-left">
+                <thead>
+                  <tr class="border-b" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+                    <th class="py-2 pr-3 font-bold">Date</th>
+                    <th class="py-2 pr-3 font-bold">Exercise / Test</th>
+                    <th class="py-2 pr-3 font-bold">Gross</th>
+                    <th class="py-2 pr-3 font-bold">Net</th>
+                    <th class="py-2 pr-3 font-bold">Accuracy</th>
+                    <th class="py-2 font-bold">Time</th>
+                  </tr>
+                </thead>
+                <tbody id="st-history-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. SETTINGS -->
+      <section id="view-settings" class="hidden space-y-4">
+        <h2 class="text-2xl font-bold tracking-tight">Settings</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="surface rounded-xl p-5 space-y-4">
+            <h3 class="font-bold text-sm">Goals &amp; Typing Mode</h3>
+            <div>
+              <label class="text-xs font-semibold flex justify-between mb-1"><span>Target Net Speed (WPM)</span><span class="mono font-bold" id="set-goal-wpm-val">40</span></label>
+              <input id="set-goal-wpm" type="range" min="15" max="100" step="5" value="40" class="w-full accent-[#1a66b8]" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold flex justify-between mb-1"><span>Target Accuracy (%)</span><span class="mono font-bold" id="set-goal-acc-val">96%</span></label>
+              <input id="set-goal-acc" type="range" min="85" max="100" step="1" value="96" class="w-full accent-[#1a66b8]" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold block mb-1">Error Handling</label>
+              <select id="set-error-mode" class="w-full rounded-lg surface-alt px-3 py-2 text-xs font-semibold">
+                <option value="strict">Classic TypingMaster (Stop on error until correct)</option>
+                <option value="free">Free-flow (Advance &amp; deduct from Net WPM)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="surface rounded-xl p-5 space-y-3">
+            <h3 class="font-bold text-sm">Display &amp; Audio</h3>
+            <label class="flex items-center justify-between text-xs font-semibold py-1 cursor-pointer">
+              <span>Show Virtual Keyboard</span>
+              <input id="set-show-kb" type="checkbox" class="w-4 h-4 accent-[#1a66b8]" checked />
+            </label>
+            <label class="flex items-center justify-between text-xs font-semibold py-1 cursor-pointer">
+              <span>Show Hand Finger Guide</span>
+              <input id="set-show-hands" type="checkbox" class="w-4 h-4 accent-[#1a66b8]" checked />
+            </label>
+            <label class="flex items-center justify-between text-xs font-semibold py-1 cursor-pointer">
+              <span>Keystroke Sound Effects</span>
+              <input id="set-sound" type="checkbox" class="w-4 h-4 accent-[#1a66b8]" checked />
+            </label>
+            <div class="pt-3 border-t" style="border-color: var(--border-subtle);">
+              <button id="reset-progress-btn" class="w-full py-2 rounded-lg border border-red-400 text-red-600 text-xs font-bold hover:bg-red-500/10 cursor-pointer">Reset All Progress</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="certificate-print-area" class="hidden"></div>
+    </main>
+
+    <!-- Classic TypingMaster Pro Right Sidebar Menu (EXACT usr2_08.png order!) -->
+    <aside id="sidebar" class="no-print tm-sidebar w-60 shrink-0 p-4 flex flex-col justify-between gap-4 fixed lg:static inset-y-0 right-0 z-40 transform translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider opacity-60">Menu</span>
+          <button id="close-sidebar-btn" class="lg:hidden text-xs font-bold flex items-center gap-1 cursor-pointer">
+            Close <span class="w-4 h-4 rounded bg-[#1a66b8] text-white inline-flex items-center justify-center text-[10px]">✕</span>
+          </button>
+        </div>
+
+        <nav class="space-y-1" aria-label="TypingMaster Pro Menu">
+          <button class="nav-btn active" data-view="studying"><i data-lucide="book-open" class="w-4 h-4"></i> Studying</button>
+          <button class="nav-btn" data-view="meter"><i data-lucide="calculator" class="w-4 h-4"></i> Typing Meter</button>
+          <button class="nav-btn" data-view="review"><i data-lucide="user-check" class="w-4 h-4"></i> Custom Review</button>
+          <button class="nav-btn" data-view="test"><i data-lucide="bar-chart-2" class="w-4 h-4"></i> Typing Test</button>
+          <button class="nav-btn" data-view="games"><i data-lucide="gamepad-2" class="w-4 h-4"></i> Games</button>
+          <button class="nav-btn" data-view="stats"><i data-lucide="pie-chart" class="w-4 h-4"></i> Statistics</button>
+          <button class="nav-btn" data-view="settings"><i data-lucide="settings" class="w-4 h-4"></i> Settings</button>
+        </nav>
+
+        <div class="rounded-lg surface p-3 text-xs space-y-1.5">
+          <div class="font-bold uppercase tracking-wider text-[10px]" style="color: var(--accent);">Progress Summary</div>
+          <div class="flex justify-between"><span style="color: var(--text-secondary);">Completed</span><span class="font-bold mono" id="sb-completed">0 / 0</span></div>
+          <div class="flex justify-between"><span style="color: var(--text-secondary);">Best Speed</span><span class="font-bold mono" id="sb-best-wpm">0 WPM</span></div>
+          <div class="flex justify-between"><span style="color: var(--text-secondary);">Weak Keys</span><span class="font-bold mono text-amber-600" id="sb-weak-keys">0</span></div>
+        </div>
+      </div>
+
+      <!-- Classic bottom logo stamp -->
+      <div class="flex items-center justify-center gap-2 pt-3 border-t" style="border-color: var(--border-subtle);">
+        <span class="w-6 h-6 rounded-full bg-[#1a66b8] text-white font-extrabold text-xs flex items-center justify-center">T</span>
+        <span class="font-extrabold text-sm tracking-tight" style="color: var(--accent);">TypingMaster</span>
+      </div>
+    </aside>
+
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-black/45 z-30 lg:hidden"></div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-overlay" class="no-print hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="surface rounded-xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4" id="modal-box"></div>
+  </div>
+
+  <div id="toast" class="no-print hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-[#1a66b8] text-white text-xs font-bold shadow-lg"></div>
+
+  <script>
+    // =========================================================
+    // 1. CURRICULUM DATA
+    // =========================================================
+    const COURSES = [
+      {
+        id: 'touch-typing',
+        title: 'Touch Typing Course',
+        badge: 'Core • 12 Lessons',
+        desc: 'Complete classic TypingMaster Pro curriculum: each lesson includes 6–7 distinct chapters (New Keys, Key Drill, Tip, Word Drill, Sentence Drill, Paragraph Drill & Review).',
+        lessons: [
+          {
+            id: 'tt-1', num: 1, title: 'The Home Row', keys: 'a s d f j k l ;', mins: 18,
+            exercises: [
+              { id: 'tt-1-1', type: 'Basics', title: 'Touch Typing Basics', duration: 0, isGuide: true, points: [
+                'Sit upright with your feet flat on the floor and elbows relaxed near your body.',
+                'Keep your wrists level and slightly elevated above the desk—do not rest them hard while typing.',
+                'Feel the two small raised bumps on the F and J keys using your left and right index fingers.',
+                'Keep your eyes on the screen at all times instead of looking down at your hands.'
+              ], tip: 'Touch typing builds automatic muscle memory so your mind focuses on ideas, not keys.' },
+              { id: 'tt-1-2', type: 'New Keys', title: 'Home Row Placement (ASDF JKL;)', duration: 90, tip: 'Type each home row key gently using the highlighted finger.', text: 'a s d f j k l ; f f j j d d k k s s l l a a ; ; asdf jkl; ;lkj fdsa asdf jkl; a s d f j k l ;' },
+              { id: 'tt-1-3', type: 'Key Drill', title: 'Home Row Combinations', duration: 120, tip: 'Keep a steady, even pace between left and right hands.', text: 'asdf jkl; fjdk slaj fjdk slaj adsf lkja sadd fjkd lkas dfjk slaj aass ddff jjkk ll;; fdsa ;lkj asdfg hjkl;' },
+              { id: 'tt-1-4', type: 'Tip', title: 'Using the Tactile Bumps', duration: 0, isGuide: true, points: [
+                'Whenever your hands leave the keyboard for the mouse, slide your index fingers back to F and J without looking.',
+                'Your left hand always covers A, S, D, F; your right hand always covers J, K, L, ;.',
+                'Use either thumb to tap the Spacebar cleanly.'
+              ], tip: 'Returning to home row after every reach is the secret to high accuracy.' },
+              { id: 'tt-1-5', type: 'Word Drill', title: 'Home Row Words', duration: 120, tip: 'Read each word as a whole unit instead of single letters.', text: 'sad lad dad fad ask all fall hall glass flask add salad half daffodil glad flash slash dash lag jag flag' },
+              { id: 'tt-1-6', type: 'Guide', title: 'Understanding Results', duration: 0, isGuide: true, points: [
+                'Gross Speed (WPM) measures raw typing speed before deducting mistakes.',
+                'Net Speed (WPM) subtracts uncorrected errors from your Gross Speed—this is your true usable speed.',
+                'Accuracy (%) should stay at 96% or higher; speed always grows naturally after accuracy.'
+              ], tip: 'Review your Difficult Keys chart after every lesson to eliminate weak spots.' },
+              { id: 'tt-1-7', type: 'Sentence Drill', title: 'Home Row Phrases', duration: 150, tip: 'Type smoothly and press Space cleanly between words.', text: 'all lads sell dill salad; a lad asked a dad; a glad lad falls; ask dad; a sad flask; half glass; dash fast;' }
+            ]
+          },
+          {
+            id: 'tt-2', num: 2, title: 'Keys E and I', keys: 'e i', mins: 16,
+            exercises: [
+              { id: 'tt-2-1', type: 'New Keys', title: 'Reaching E and I', duration: 90, tip: 'Left middle reaches E (from D); right middle reaches I (from K).', text: 'd e d k i k ded kik ede iki de ki ed ik e e i i d e f k i j ded kik' },
+              { id: 'tt-2-2', type: 'Key Drill', title: 'E & I Key Drill', duration: 120, tip: 'Pull each finger right back to D or K after striking E or I.', text: 'dede kiki edik deki fedi jike seid liek died fied kide lide aide side ride tide' },
+              { id: 'tt-2-3', type: 'Tip', title: 'Keep Other Fingers Parked', duration: 0, isGuide: true, points: [
+                'When lifting your middle finger up to E or I, leave your index, ring, and pinky fingers resting lightly on home row.',
+                'Avoid tilting your entire wrist forward—let only the finger stretch.'
+              ], tip: 'Minimal hand movement means faster, fatigue-free typing.' },
+              { id: 'tt-2-4', type: 'Word Drill', title: 'Words with E and I', duration: 120, tip: 'Notice how fluent common endings like -de and -le feel.', text: 'deal feel heel seal leaf deaf lead read idea idle life like side tide ride wide file mile tile slide glide field yield' },
+              { id: 'tt-2-5', type: 'Sentence Drill', title: 'Short Sentences', duration: 150, tip: 'Keep your eyes glued to the screen.', text: 'i like a safe ride; he sees a red kite; she feels like a kid; i did a fine deal; feel free as a leaf;' },
+              { id: 'tt-2-6', type: 'Paragraph Drill', title: 'Combined Flow Drill', duration: 150, tip: 'Aim for 96%+ accuracy across the full passage.', text: 'a wide aisle is safe; i see a nice field; she filled a glass flask; he likes a fast slide; i read a fine file;' }
+            ]
+          },
+          {
+            id: 'tt-3', num: 3, title: 'Keys R and U', keys: 'r u', mins: 16,
+            exercises: [
+              { id: 'tt-3-1', type: 'New Keys', title: 'Reaching R and U', duration: 90, tip: 'Left index reaches R (from F); right index reaches U (from J).', text: 'f r f j u j frf juj rfr uju fr ju rf uj r r u u f r d j u k frf juj' },
+              { id: 'tt-3-2', type: 'Key Drill', title: 'R & U Combinations', duration: 120, tip: 'Stay light on the keys and bounce right back home.', text: 'fur red rue due sue are ire ear far jar tar sir air our sure lure pure fire dire wire ru ur ri re ui ue' },
+              { id: 'tt-3-3', type: 'Tip', title: 'Relax Your Shoulders', duration: 0, isGuide: true, points: [
+                'Check your posture: drop your shoulders away from your ears and unclench your jaw.',
+                'Tension slows finger speed dramatically—take a quick breath before each drill.'
+              ], tip: 'Relaxed hands are faster hands.' },
+              { id: 'tt-3-4', type: 'Word Drill', title: 'Words with R and U', duration: 120, tip: 'Keep a consistent metronome-like tempo.', text: 'rule true sure user rude urge dusk rust dust just must rush lure pure cure fur four pour sour tour fair pair stair chair' },
+              { id: 'tt-3-5', type: 'Sentence Drill', title: 'Flow with R and U', duration: 150, tip: 'Focus on smooth spaces between words.', text: 'a fair user is sure; her red jar fell; our fire is bright; rush to the fair; a pure rule is true;' },
+              { id: 'tt-3-6', type: 'Paragraph Drill', title: 'Extended Practice', duration: 150, tip: 'Build endurance without sacrificing accuracy.', text: 'read our true file; a sure ruler is useful; our dusk tour was fair; he freed a deer near the hill; pure water is clear;' }
+            ]
+          },
+          {
+            id: 'tt-4', num: 4, title: 'Keys T and O', keys: 't o', mins: 16,
+            exercises: [
+              { id: 'tt-4-1', type: 'New Keys', title: 'Reaching T and O', duration: 90, tip: 'Left index stretches slightly right for T; right ring reaches up to O.', text: 'f t f l o l ftf lol tot oto ft lo tf ol t t o o f t r l o k ftf lol' },
+              { id: 'tt-4-2', type: 'Key Drill', title: 'T & O Key Drill', duration: 120, tip: 'These two letters are among the most common in English.', text: 'to do so go too lot dot pot hot rot cot oat out art rat sat eat fat let set met get net tor rot fot lo' },
+              { id: 'tt-4-3', type: 'Tip', title: 'Rhythm & Cadence', duration: 0, isGuide: true, points: [
+                'Typing at a smooth steady rhythm (click-click-click-click) beats fast bursts followed by pauses.',
+                'Slow down slightly on difficult combinations so your flow stays unbroken.'
+              ], tip: 'Smoothness creates speed automatically.' },
+              { id: 'tt-4-4', type: 'Word Drill', title: 'Common T & O Words', duration: 150, tip: 'Try to read each word once and let your fingers finish it.', text: 'the for not out old told fold gold hold load road toad boat coat float toast roast foot root door floor store story total' },
+              { id: 'tt-4-5', type: 'Sentence Drill', title: 'Everyday Sentences', duration: 150, tip: 'Watch your accuracy gauge and stay above 96%.', text: 'it is too late to go out; the old road leads to a store; do not lose the gold list; let us toast the leader;' },
+              { id: 'tt-4-6', type: 'Paragraph Drill', title: 'Story Excerpt', duration: 150, tip: 'Focus on effortless transitions across rows.', text: 'a fast boat floats to the far shore; those old trees stood tall for years; our leader told us to look for the road to the lake;' }
+            ]
+          },
+          {
+            id: 'tt-5', num: 5, title: 'Capital Letters & Period', keys: 'Shift .', mins: 16,
+            exercises: [
+              { id: 'tt-5-1', type: 'New Keys', title: 'Left & Right Shift + Period', duration: 90, tip: 'Use the OPPOSITE hand pinky for Shift. Press period (.) with right ring.', text: 'Aa Ss Dd Ff Jj Kk Ll Ee Ii Rr Uu Tt Oo . . . f. l. d. j. Ask. Fall. Ride. Time.' },
+              { id: 'tt-5-2', type: 'Key Drill', title: 'Alternating Shift Drill', duration: 120, tip: 'Hold Shift, tap the letter, then release Shift smoothly.', text: 'As Ad Af Al Sa Se Si So Ra Re Ri Ro Ta Te Ti To Ja Je Ji Jo Ka Ke Ki Ko La Le Li Lo Fa Fe Fi Fo.' },
+              { id: 'tt-5-3', type: 'Tip', title: 'Opposite-Hand Shift Rule', duration: 0, isGuide: true, points: [
+                'Left-hand letters (A–G, Q–T) → hold Right Shift with your right pinky.',
+                'Right-hand letters (H–L, Y–P) → hold Left Shift with your left pinky.',
+                'Never use the same hand for both Shift and the letter key!'
+              ], tip: 'The opposite-hand rule keeps your hands balanced at high speed.' },
+              { id: 'tt-5-4', type: 'Word Drill', title: 'Proper Nouns & Titles', duration: 120, tip: 'Keep Shift taps crisp without slowing down.', text: 'Sara. Tom. Lisa. Fred. Erik. Rita. Kate. Otto. lake. Lake. road. Road. store. Store. field. Field.' },
+              { id: 'tt-5-5', type: 'Sentence Drill', title: 'Real Sentences', duration: 150, tip: 'Always follow a period with a single space.', text: 'It is a fine day. Sarah rode her bike to the store. Tom likes to read stories at dusk. Do it right every time.' },
+              { id: 'tt-5-6', type: 'Paragraph Drill', title: 'First Paragraph Mastery', duration: 150, tip: 'Steady focus beats frantic speed.', text: 'At first, learning to type takes time and focus. Still, a steady drill each day builds true skill. Keep your eyes on the screen. Soon it feels completely natural.' }
+            ]
+          },
+          {
+            id: 'tt-6', num: 6, title: 'Keys C and Comma', keys: 'c ,', mins: 16,
+            exercises: [
+              { id: 'tt-6-1', type: 'New Keys', title: 'Reaching C and Comma', duration: 90, tip: 'Left middle drops down to C; right middle drops down to comma (,).', text: 'd c d k , k dcd k,k c c , , dc k, cd ,k cat, car, cake, call, cold,' },
+              { id: 'tt-6-2', type: 'Key Drill', title: 'C & , Combinations', duration: 120, tip: 'Drop straight down without twisting your wrist sideways.', text: 'ca, ce, ci, co, cu, ac, ec, ic, oc, uc, car, act, arc, ice, rice, face, race, lace, nice, cite, case, cast,' },
+              { id: 'tt-6-3', type: 'Tip', title: 'Bottom Row Reach Technique', duration: 0, isGuide: true, points: [
+                'Bottom row keys angle slightly to the right on standard keyboards.',
+                'Curl your finger gently downward rather than pulling your whole hand back.'
+              ], tip: 'A clean downward curl keeps home row anchored.' },
+              { id: 'tt-6-4', type: 'Word Drill', title: 'C Vocabulary', duration: 120, tip: 'Type common pairs like ck and cl smoothly.', text: 'care, case, cast, cost, cool, cook, clock, click, cloud, crowd, crust, credit, secret, soccer, doctor, ticket, rocket, actor,' },
+              { id: 'tt-6-5', type: 'Sentence Drill', title: 'Lists with Commas', duration: 150, tip: 'Use commas without pausing your typing flow.', text: 'Yes, it is cold outside, so take a coat. Carl likes rice, salad, and roast fish. Clear your desk, close the door, and rest.' },
+              { id: 'tt-6-6', type: 'Paragraph Drill', title: 'Full Practice Passage', duration: 150, tip: 'Keep your eyes ahead of the blue cursor.', text: 'Clear skies, cool air, and calm roads make a great trip. Across the city, offices close early, cafes fill up, and folks stroll through the park.' }
+            ]
+          },
+          {
+            id: 'tt-7', num: 7, title: 'Keys G, H & Apostrophe', keys: 'g h \'', mins: 16,
+            exercises: [
+              { id: 'tt-7-1', type: 'New Keys', title: 'Reaching G, H and \'', duration: 90, tip: 'Left index moves right to G; right index moves left to H; right pinky taps \'.', text: 'f g f j h j ; \' ; fgf jhj ;\' go he she the high light night right sight' },
+              { id: 'tt-7-2', type: 'Key Drill', title: 'G, H & \' Key Drill', duration: 120, tip: 'Feel the central reach of your index fingers.', text: 'gh hg th ht sh hs ch hc it\'s he\'s she\'s that\'s don\'t let\'s can\'t didn\'t won\'t' },
+              { id: 'tt-7-3', type: 'Tip', title: 'Index Finger Stretch', duration: 0, isGuide: true, points: [
+                'Your index fingers each cover TWO columns on the keyboard (F/G and J/H).',
+                'Tap G or H lightly and immediately snap back to the F or J bump.'
+              ], tip: 'Quick index rebounds stop adjacent letters from blending.' },
+              { id: 'tt-7-4', type: 'Word Drill', title: 'G & H Words', duration: 150, tip: 'Focus on the frequent th and gh bigrams.', text: 'great green grass glass guest guide happy heart horse house hotel higher thought through there their other another father' },
+              { id: 'tt-7-5', type: 'Sentence Drill', title: 'Contractions Drill', duration: 150, tip: 'Tap the right pinky softly on the apostrophe.', text: 'That\'s a great thought, and it\'s right on target. Don\'t rush through the high gate. Let\'s gather at the house.' },
+              { id: 'tt-7-6', type: 'Paragraph Drill', title: 'Paragraph Challenge', duration: 150, tip: 'Keep a steady, confident rhythm.', text: 'He thought the lighthouse looked bright through the night fog. She didn\'t think the path would feel so steep, yet it\'s a sight worth reaching.' }
+            ]
+          },
+          {
+            id: 'tt-8', num: 8, title: 'Keys V, N & Question Mark', keys: 'v n ?', mins: 16,
+            exercises: [
+              { id: 'tt-8-1', type: 'New Keys', title: 'Reaching V, N and ?', duration: 90, tip: 'Left index drops to V; right index drops to N; Left Shift + / gives ?.', text: 'f v f j n j fvf jnj van new never ever voice noise nerve over live give five' },
+              { id: 'tt-8-2', type: 'Key Drill', title: 'V, N & ? Combinations', duration: 120, tip: 'Practice smooth diagonal drops from F and J.', text: 'vn nv an in on un en can? do? is? are? when? where? what? who? why? how?' },
+              { id: 'tt-8-3', type: 'Tip', title: 'Read Ahead Two Words', duration: 0, isGuide: true, points: [
+                'Intermediate typists read 1–2 words ahead of their current cursor position.',
+                'This gives your brain extra time to queue the next finger movements seamlessly.'
+              ], tip: 'Looking ahead eliminates micro-pauses between words.' },
+              { id: 'tt-8-4', type: 'Word Drill', title: 'V & N Vocabulary', duration: 120, tip: 'Notice how fast -ing and -ion words become.', text: 'never river silver cover video voice nation motion notion vision lesson version evening morning green clean' },
+              { id: 'tt-8-5', type: 'Sentence Drill', title: 'Asking Questions', duration: 150, tip: 'Use Left Shift cleanly with your right pinky for ?.', text: 'Can you drive over the green hills? Never give up on a good plan. When will the train arrive at the station?' },
+              { id: 'tt-8-6', type: 'Paragraph Drill', title: 'Dialogue Passage', duration: 150, tip: 'Combine questions and answers fluidly.', text: 'Have you seen the new note on the board? Yes, it arrived five minutes ago. Does everyone know the event starts at noon? Let us notify the entire team.' }
+            ]
+          },
+          {
+            id: 'tt-9', num: 9, title: 'Keys W, M and Q', keys: 'w m q', mins: 16,
+            exercises: [
+              { id: 'tt-9-1', type: 'New Keys', title: 'Reaching W, M and Q', duration: 90, tip: 'Left ring hits W, right index hits M, left pinky hits Q.', text: 's w s j m j a q a sws jmj aqa was way warm water wind wood work make main quit' },
+              { id: 'tt-9-2', type: 'Key Drill', title: 'W, M & Q Key Drill', duration: 120, tip: 'Stay gentle when lifting your left pinky to Q.', text: 'wa we wi wo wu ma me mi mo mu qu qua que qui quo war raw saw mow low now' },
+              { id: 'tt-9-3', type: 'Tip', title: 'Strengthening the Pinky', duration: 0, isGuide: true, points: [
+                'The left pinky handles Q, A, Z, and Left Shift—it takes gentle practice to gain control.',
+                'Tap Q softly instead of slamming the key.'
+              ], tip: 'Light pinky taps improve both speed and comfort.' },
+              { id: 'tt-9-4', type: 'Word Drill', title: 'W, M & Q Words', duration: 150, tip: 'Aim for smooth flow on qu words.', text: 'window winter summer morning moment market master modern method quality quarter question quick quite equal square require' },
+              { id: 'tt-9-5', type: 'Sentence Drill', title: 'Sentences Drill', duration: 150, tip: 'Keep your eyes on the text.', text: 'We must finish the quiet work before winter morning comes. Quick movement helps maintain high quality.' },
+              { id: 'tt-9-6', type: 'Paragraph Drill', title: 'Paragraph Flow', duration: 150, tip: 'Maintain 96%+ accuracy throughout.', text: 'A quiet morning walk wakes up the mind. Make sure every question receives a thoughtful answer. Quality work requires steady calm focus.' }
+            ]
+          },
+          {
+            id: 'tt-10', num: 10, title: 'Keys P, B and Colon', keys: 'p b :', mins: 16,
+            exercises: [
+              { id: 'tt-10-1', type: 'New Keys', title: 'Reaching P, B and :', duration: 90, tip: 'Right pinky hits P; left index stretches down to B; Left Shift + ; makes :', text: '; p ; f b f ;p; fbf pen pad pan pie put pop cup top map best book back Note:' },
+              { id: 'tt-10-2', type: 'Key Drill', title: 'P, B & : Combinations', duration: 120, tip: 'Notice how B is the longest reach for your left index finger.', text: 'pa pe pi po pu ba be bi bo bu bp pb up cup cap cab tab lab dab nab Note: Step: Goal: Part:' },
+              { id: 'tt-10-3', type: 'Tip', title: 'Accurate Long Reaches', duration: 0, isGuide: true, points: [
+                'For diagonal reaches like B, anchor your left pinky lightly near A so you never lose home position.',
+                'After striking B, bounce immediately back to F.'
+              ], tip: 'Anchoring prevents drift across the entire left hand.' },
+              { id: 'tt-10-4', type: 'Word Drill', title: 'P & B Vocabulary', duration: 150, tip: 'Watch double letters like pp and bb.', text: 'paper place plant point power price print problem public purpose table basic begin below better build bright bring border' },
+              { id: 'tt-10-5', type: 'Sentence Drill', title: 'Notes & Instructions', duration: 150, tip: 'Press colon (:) smoothly with Left Shift.', text: 'Note: Please bring both the blue paper and a black pen. Goal: Build better typing power step by step.' },
+              { id: 'tt-10-6', type: 'Paragraph Drill', title: 'Business Brief', duration: 150, tip: 'Keep wrists straight through punctuation.', text: 'Purpose: Improve public reporting speed. Step one: gather both files before noon. Step two: print the updated table and share the link.' }
+            ]
+          },
+          {
+            id: 'tt-11', num: 11, title: 'Keys Y, X and Hyphen', keys: 'y x -', mins: 16,
+            exercises: [
+              { id: 'tt-11-1', type: 'New Keys', title: 'Reaching Y, X and -', duration: 90, tip: 'Right index reaches Y; left ring drops to X; right pinky reaches hyphen (-).', text: 'j y j s x s ; - ; jyj sxs ;-; yes you yet try cry fly sky way day may box fox six' },
+              { id: 'tt-11-2', type: 'Key Drill', title: 'Y, X & - Key Drill', duration: 120, tip: 'Reach Y smoothly from J without lifting your right hand.', text: 'ya ye yi yo yu ax ex ix ox ux - - next text six mix fix taxi well-known up-to-date' },
+              { id: 'tt-11-3', type: 'Tip', title: 'Take Micro-Breaks', duration: 0, isGuide: true, points: [
+                'Every 20 minutes of typing, rest your eyes by looking at something 20 feet away for 20 seconds.',
+                'Gently flex and relax your fingers to stay comfortable and sharp.'
+              ], tip: 'Healthy ergonomics protect long-term typing speed.' },
+              { id: 'tt-11-4', type: 'Word Drill', title: 'Y, X & Hyphens', duration: 150, tip: 'Keep hyphenated compounds steady.', text: 'yellow yearly young your system syntax extra exact exam exit next pixel taxi sixty matrix self-paced real-time step-by-step' },
+              { id: 'tt-11-5', type: 'Sentence Drill', title: 'Hyphenated Flow', duration: 150, tip: 'Tap hyphen gently with the right pinky.', text: 'Sixty young typists tried the next exam yesterday. Real-time feedback helps you fix exact errors quickly.' },
+              { id: 'tt-11-6', type: 'Paragraph Drill', title: 'Mixed Text Drill', duration: 150, tip: 'Almost done with the entire alphabet!', text: 'Your long-term progress is truly exciting. Extra practice on tricky syntax pays off rapidly on every real-world writing task you tackle.' }
+            ]
+          },
+          {
+            id: 'tt-12', num: 12, title: 'Key Z & Full Mastery', keys: 'z (All A–Z)', mins: 18,
+            exercises: [
+              { id: 'tt-12-1', type: 'New Keys', title: 'Reaching Key Z', duration: 90, tip: 'Left pinky drops straight down to Z from A.', text: 'a z a aza zzz zoo zip zero zone size lazy maze haze gaze cozy doze prize' },
+              { id: 'tt-12-2', type: 'Key Drill', title: 'Z & Full Alphabet', duration: 120, tip: 'Combine Z with every finger zone smoothly.', text: 'za ze zi zo zu az ez iz oz uz zoom quiz jazz buzz fizz cozy hazy crazy lazy breeze freeze' },
+              { id: 'tt-12-3', type: 'Tip', title: 'Maintaining Peak Speed', duration: 0, isGuide: true, points: [
+                'Now that you know all 26 letters, practice 10 minutes a day using Timed Tests and Custom Review.',
+                'Use Typing Meter Bigram Analytics to polish your slowest 2-letter combinations.'
+              ], tip: 'Consistency beats marathon cram sessions.' },
+              { id: 'tt-12-4', type: 'Word Drill', title: 'All-Keyboard Words', duration: 150, tip: 'Stay relaxed across complex words.', text: 'amazing horizon puzzle citizen oxygen wizard breeze frozen exact quartz galaxy velocity rhythm keyboard progress' },
+              { id: 'tt-12-5', type: 'Sentence Drill', title: 'Classic Pangrams', duration: 150, tip: 'Every pangram uses all 26 letters!', text: 'The quick brown fox jumps over the lazy dog. Pack my box with five dozen liquor jugs. Jackdaws love my big sphinx of quartz.' },
+              { id: 'tt-12-6', type: 'Paragraph Drill', title: 'Graduation Challenge', duration: 180, tip: 'Complete the final lesson with 96%+ accuracy!', text: 'Congratulations on completing the 12-lesson Touch Typing Course. You have mastered every letter, Shift key, and core punctuation mark with proper finger placement. Keep practicing daily with Timed Tests, Custom Review, and arcade games to push your speed even higher.' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'speed-building',
+        title: 'Speed Building Course',
+        badge: 'Intermediate • 4 Lessons',
+        desc: 'Boost typing rhythm, alternating hand flow, and sustained endurance across 6-chapter sessions.',
+        lessons: [
+          { id: 'sb-1', num: 1, title: 'Common Bigrams', keys: 'th he in er an', mins: 14, exercises: [
+            { id: 'sb-1-1', type: 'Tip', title: 'Speed Building Mindset', duration: 0, isGuide: true, points: ['Think in letter pairs (bigrams) rather than isolated keys.', 'Never sacrifice accuracy below 95% when pushing speed.'], tip: 'Chunking common pairs doubles fluidity.' },
+            { id: 'sb-1-2', type: 'Key Drill', title: 'Top Bigrams', duration: 90, tip: 'Type each pair as one quick motion.', text: 'th he in er an re ed on es st en at to nt ha nd ou ea ng as or ti is et it ar' },
+            { id: 'sb-1-3', type: 'Word Drill', title: 'High-Frequency Pairs', duration: 120, tip: 'Keep cadence smooth.', text: 'the and ing her hat his tha ere for ent ion ter was you ith ver all then there where when other another together' },
+            { id: 'sb-1-4', type: 'Sentence Drill', title: 'Rapid Phrases', duration: 120, tip: 'Read two words ahead.', text: 'another weather report was sent; there are many other things to enter; gather together near the station;' },
+            { id: 'sb-1-5', type: 'Paragraph Drill', title: 'Endurance Block', duration: 150, tip: 'Stay relaxed through longer words.', text: 'Consistent speed grows when common letter patterns become automatic. Practice smooth breathing and steady rhythm through every sentence.' },
+            { id: 'sb-1-6', type: 'Speed Drill', title: 'Sprint Check', duration: 120, tip: 'Go for your best Net WPM!', text: 'it is time to move fast and stay accurate when typing every single line of this quick speed check drill.' }
+          ]},
+          { id: 'sb-2', num: 2, title: 'Alternating Hands', keys: 'L ↔ R', mins: 14, exercises: [
+            { id: 'sb-2-1', type: 'Tip', title: 'Using Both Hands Evenly', duration: 0, isGuide: true, points: ['Alternating-hand words are naturally the fastest words in English.', 'Keep both hands poised over home row so neither falls behind.'], tip: 'Balance builds effortless velocity.' },
+            { id: 'sb-2-2', type: 'Word Drill', title: 'Hand-to-Hand Words', duration: 120, tip: 'Ride the left-right beat.', text: 'make work form town hand land name time with both down turn right tight fight light sight island profit problem signal' },
+            { id: 'sb-2-3', type: 'Sentence Drill', title: 'Alternating Sentences', duration: 120, tip: 'Avoid rushing the spaces.', text: 'make time to work with both hands; turn down the right road near the island; signal when the light turns bright;' },
+            { id: 'sb-2-4', type: 'Paragraph Drill', title: 'Velocity Paragraph', duration: 150, tip: 'Let rhythm carry your speed.', text: 'Working smoothly with both hands cuts typing fatigue in half. Each hand rests for a fraction of a second while the opposite hand strikes its key.' },
+            { id: 'sb-2-5', type: 'Speed Drill', title: 'Peak Flow Sprint', duration: 120, tip: 'Keep errors minimal.', text: 'form name work hand town land time both turn right fight light sight island profit signal social visual' },
+            { id: 'sb-2-6', type: 'Word Drill', title: 'One-Hand Balance', duration: 120, tip: 'Strengthen single-hand words.', text: 'after great water sweet start trade treat create secret street degree better only look pool hill mill pull loop jump' }
+          ]},
+          { id: 'sb-3', num: 3, title: 'Workplace Flow', keys: 'Office Terms', mins: 14, exercises: [
+            { id: 'sb-3-1', type: 'Tip', title: 'Professional Accuracy', duration: 0, isGuide: true, points: ['In real workplace emails and reports, fixing errors costs far more time than typing accurately the first time.'], tip: 'Target 97%+ accuracy on business prose.' },
+            { id: 'sb-3-2', type: 'Word Drill', title: 'Business Vocabulary', duration: 120, tip: 'Maintain steady spacing.', text: 'project schedule deadline report analysis meeting budget summary presentation update confirm review stakeholder feedback' },
+            { id: 'sb-3-3', type: 'Sentence Drill', title: 'Email Openers', duration: 120, tip: 'Type cleanly without backspacing.', text: 'Please review the attached project schedule before noon. Thank you for confirming the quarterly report figures.' },
+            { id: 'sb-3-4', type: 'Paragraph Drill', title: 'Status Memo', duration: 150, tip: 'Keep steady speed.', text: 'Our team completed the quarterly analysis ahead of deadline, and the final presentation is ready for sharing. Let us confirm the budget figures today.' },
+            { id: 'sb-3-5', type: 'Speed Drill', title: 'Action Items', duration: 120, tip: 'Keep cadence crisp.', text: 'Send notes; update calendar; confirm agenda; share slides; verify totals; reply promptly to stakeholder questions.' },
+            { id: 'sb-3-6', type: 'Paragraph Drill', title: 'Closing Summary', duration: 150, tip: 'Finish calmly and accurately.', text: 'Clear communication paired with rapid touch typing saves hours every week. Keep applying these habits in every document and message you write.' }
+          ]},
+          { id: 'sb-4', num: 4, title: 'Endurance Sprint', keys: '50+ WPM', mins: 14, exercises: [
+            { id: 'sb-4-1', type: 'Tip', title: 'Sustaining High WPM', duration: 0, isGuide: true, points: ['Maintain relaxed shoulders and even breathing during long typing blocks.'], tip: 'Steady focus outperforms short adrenaline bursts.' },
+            { id: 'sb-4-2', type: 'Word Drill', title: 'Common Short Words', duration: 120, tip: 'Flow without hesitating.', text: 'the and for are but not you all any can her was one our out day get has him his how man new now old see two way who' },
+            { id: 'sb-4-3', type: 'Sentence Drill', title: 'Longer Flow Sentences', duration: 150, tip: 'Read steadily ahead.', text: 'Every page you type builds stronger habits and sharper focus. Keep moving forward with calm confidence and clear rhythm.' },
+            { id: 'sb-4-4', type: 'Paragraph Drill', title: 'Sustained Velocity I', duration: 150, tip: 'Stay above 96% accuracy.', text: 'Consistent typing practice transforms effort into instinct. Soon your fingers glide across words while your mind focuses purely on ideas.' },
+            { id: 'sb-4-5', type: 'Paragraph Drill', title: 'Sustained Velocity II', duration: 180, tip: 'Endurance test paragraph.', text: 'When typing feels effortless, drafting essays, emails, reports, and code becomes a creative pleasure instead of a slow mechanical chore.' },
+            { id: 'sb-4-6', type: 'Speed Drill', title: 'Final Speed Benchmark', duration: 120, tip: 'Record your highest Net WPM!', text: 'it is up to you to do what you can do now and do it well every single day so you stay fast calm and accurate.' }
+          ]}
+        ]
+      },
+      {
+        id: 'numbers-symbols',
+        title: 'Numbers & Special Marks',
+        badge: 'Advanced • 3 Lessons',
+        desc: 'Top row numbers, currency symbols, brackets, and coding operators with 6 chapters per lesson.',
+        lessons: [
+          { id: 'ns-1', num: 1, title: 'Top Row Numbers', keys: '1-0', mins: 14, exercises: [
+            { id: 'ns-1-1', type: 'Tip', title: 'Number Row Technique', duration: 0, isGuide: true, points: ['Reach straight up from home row without lifting your palms off the desk level.', 'Return immediately to home row between number groups.'], tip: 'Left hand handles 1–5; right hand handles 6–0.' },
+            { id: 'ns-1-2', type: 'New Keys', title: 'Digits 1–5 & 6–0', duration: 90, tip: 'Tap each digit carefully.', text: '1 2 3 4 5 6 7 8 9 0 11 22 33 44 55 66 77 88 99 00 12345 67890' },
+            { id: 'ns-1-3', type: 'Key Drill', title: 'Mixed Numbers', duration: 120, tip: 'Keep wrists centered.', text: '10 20 30 40 50 60 70 80 90 100 2026 1995 365 247 8842 9104 5623 7391 1480 4290' },
+            { id: 'ns-1-4', type: 'Sentence Drill', title: 'Dates & Times', duration: 120, tip: 'Use / and : smoothly.', text: 'Order #4082 shipped on 14/08/2026 at 09:30. Room 312 holds 45 seats, Hall 108 holds 250.' },
+            { id: 'ns-1-5', type: 'Word Drill', title: 'Phone & Zip Formats', duration: 120, tip: 'Tap hyphens with right pinky.', text: '555-0194 555-0122 10001 94107 30301 60602 202-555-0148 415-555-0189' },
+            { id: 'ns-1-6', type: 'Speed Drill', title: 'Invoice Data Entry', duration: 120, tip: 'Accuracy is critical for digits.', text: 'INV-1042: 245.50 INV-1043: 89.00 INV-1044: 1204.75 SKU-8821 QTY 14 RATE 32.99' }
+          ]},
+          { id: 'ns-2', num: 2, title: 'Symbols & Currency', keys: '!@#$%^&*', mins: 14, exercises: [
+            { id: 'ns-2-1', type: 'Tip', title: 'Shifted Symbol Rule', duration: 0, isGuide: true, points: ['Hold the opposite Shift key while reaching the top row for !, @, #, $, %, ^, &, *.'], tip: 'Steady Shift control avoids mistyped digits.' },
+            { id: 'ns-2-2', type: 'New Keys', title: 'Common Symbols', duration: 90, tip: 'Feel the exact finger column.', text: '! @ # $ % ^ & * ! @ # $ % ^ & * 1! 2@ 3# 4$ 5% 6^ 7& 8*' },
+            { id: 'ns-2-3', type: 'Key Drill', title: 'Currency & Percent', duration: 120, tip: 'Great for finance and spreadsheets.', text: '$19.99 $450.00 $1,250.00 15% 20% 99% 100%! #1 #42 #2026' },
+            { id: 'ns-2-4', type: 'Word Drill', title: 'Emails & Handles', duration: 120, tip: 'Tap @ cleanly with right Shift + left ring.', text: 'user@mail.com info@site.org team@company.net @support #typing #goals' },
+            { id: 'ns-2-5', type: 'Sentence Drill', title: 'Financial Line Items', duration: 120, tip: 'Maintain rhythm across symbols.', text: 'Total saved: $245.50 (18% off)! Order #7741 ships free for accounts @gold tier.' },
+            { id: 'ns-2-6', type: 'Speed Drill', title: 'Symbol Fluency Check', duration: 120, tip: 'Stay calm and accurate.', text: '100% ready! Check #55 ($89.99) & #56 ($124.00) -> 22% discount applied.' }
+          ]},
+          { id: 'ns-3', num: 3, title: 'Brackets & Code', keys: '()[]{} +-=/', mins: 14, exercises: [
+            { id: 'ns-3-1', type: 'Tip', title: 'Coding & Formula Typing', duration: 0, isGuide: true, points: ['Your right pinky handles [, ], ;, \', -, =, and /. Take a moment to build crisp muscle memory.'], tip: 'Accurate brackets prevent bugs and formula errors.' },
+            { id: 'ns-3-2', type: 'New Keys', title: 'Brackets & Operators', duration: 90, tip: 'Keep right elbow relaxed.', text: '( ) [ ] { } + - = / ( ) [ ] { } + - = /' },
+            { id: 'ns-3-3', type: 'Key Drill', title: 'Math Expressions', duration: 120, tip: 'Space evenly around operators.', text: '(a + b) = c; x = (y * 2) - 5; total = sum / count; rate = 100 - err;' },
+            { id: 'ns-3-4', type: 'Word Drill', title: 'Array & Object Syntax', duration: 120, tip: 'Keep curly braces crisp.', text: '[1, 2, 3] { id: 42 } { ok: true } items[0] map[key] (x, y)' },
+            { id: 'ns-3-5', type: 'Sentence Drill', title: 'Code Snippets', duration: 150, tip: 'Stay accurate on semicolons.', text: 'if (score >= 90) { pass = true; } else { retry = true; }' },
+            { id: 'ns-3-6', type: 'Speed Drill', title: 'Syntax Sprint', duration: 120, tip: 'Final technical fluency drill.', text: 'const net = Math.max(0, gross - (errors / mins)); return { net, gross, acc };' }
+          ]}
+        ]
+      }
+    ];
+
+    const TEST_PASSAGES = [
+      { id: 'tp-forest', title: 'The Enchanted Forest', difficulty: 'Standard', text: 'Deep inside the northern valley lies an ancient forest where sunlight filters softly through towering pines. Birds sing at dawn above a clear winding river, and cool mist drifts across mossy stones. Every season brings a quiet beauty of its own.' },
+      { id: 'tp-space', title: 'Astronauts in Orbit', difficulty: 'Intermediate', text: 'Astronauts orbiting high above our planet witness sixteen sunrises every single day. Inside the research station, tools float gently unless anchored with strips or latches. Looking down through the window reveals swirling clouds and glowing coastlines.' },
+      { id: 'tp-digital', title: 'The Speed of Thought', difficulty: 'Professional', text: 'Modern communication moves at remarkable speed, yet clear writing remains a valuable skill in any profession. When you master touch typing, the keyboard disappears from your conscious mind and ideas flow cleanly onto the screen.' },
+      { id: 'tp-numbers', title: 'Data & Business Report', difficulty: 'Numbers & Marks', text: 'In Q4 2026, revenue grew 18.4% to $425,900 across 1,280 accounts. Average response time fell from 4.5 to 1.2 hours (73% faster). Contact support@example.org for report #2026-Q4.' }
+    ];
+
+    const ARCADE_WORDS = [
+      'home','keys','fast','flow','type','work','word','time','rate','goal','speed','skill','focus','learn','shift','space',
+      'track','chart','score','index','thumb','drill','habit','smart','press','enter','light','master','typing','finger',
+      'rhythm','smooth','screen','course','lesson','sprint','steady','bright','stream','window','target','puzzle','progress'
+    ];
+
+    const KB_ROWS = [
+      [{label:'`',shift:'~',code:'`',zone:'fz-lp'},{label:'1',shift:'!',code:'1',zone:'fz-lp'},{label:'2',shift:'@',code:'2',zone:'fz-lr'},{label:'3',shift:'#',code:'3',zone:'fz-lm'},{label:'4',shift:'$',code:'4',zone:'fz-li'},{label:'5',shift:'%',code:'5',zone:'fz-li'},{gap:true},{label:'6',shift:'^',code:'6',zone:'fz-ri'},{label:'7',shift:'&',code:'7',zone:'fz-ri'},{label:'8',shift:'*',code:'8',zone:'fz-rm'},{label:'9',shift:'(',code:'9',zone:'fz-rr'},{label:'0',shift:')',code:'0',zone:'fz-rp'},{label:'-',shift:'_',code:'-',zone:'fz-rp'},{label:'=',shift:'+',code:'=',zone:'fz-rp'},{label:'Back',code:'BACKSPACE',zone:'no-zone',w:'1.5'}],
+      [{label:'Tab',code:'TAB',zone:'no-zone',w:'1.3'},{label:'Q',code:'q',zone:'fz-lp'},{label:'W',code:'w',zone:'fz-lr'},{label:'E',code:'e',zone:'fz-lm'},{label:'R',code:'r',zone:'fz-li'},{label:'T',code:'t',zone:'fz-li'},{gap:true},{label:'Y',code:'y',zone:'fz-ri'},{label:'U',code:'u',zone:'fz-ri'},{label:'I',code:'i',zone:'fz-rm'},{label:'O',code:'o',zone:'fz-rr'},{label:'P',code:'p',zone:'fz-rp'},{label:'[',shift:'{',code:'[',zone:'fz-rp'},{label:']',shift:'}',code:']',zone:'fz-rp'},{label:'\\',shift:'|',code:'\\',zone:'fz-rp',w:'1.2'}],
+      [{label:'Caps',code:'CAPS',zone:'no-zone',w:'1.5'},{label:'A',code:'a',zone:'fz-lp'},{label:'S',code:'s',zone:'fz-lr'},{label:'D',code:'d',zone:'fz-lm'},{label:'F',code:'f',zone:'fz-li',bump:true},{label:'G',code:'g',zone:'fz-li'},{gap:true},{label:'H',code:'h',zone:'fz-ri'},{label:'J',code:'j',zone:'fz-ri',bump:true},{label:'K',code:'k',zone:'fz-rm'},{label:'L',code:'l',zone:'fz-rr'},{label:';',shift:':',code:';',zone:'fz-rp'},{label:'\'',shift:'"',code:'\'',zone:'fz-rp'},{label:'Enter',code:'ENTER',zone:'no-zone',w:'1.8'}],
+      [{label:'Shift',code:'SHIFT_L',zone:'fz-lp',w:'2.05'},{label:'Z',code:'z',zone:'fz-lp'},{label:'X',code:'x',zone:'fz-lr'},{label:'C',code:'c',zone:'fz-lm'},{label:'V',code:'v',zone:'fz-li'},{label:'B',code:'b',zone:'fz-li'},{gap:true},{label:'N',code:'n',zone:'fz-ri'},{label:'M',code:'m',zone:'fz-ri'},{label:',',shift:'<',code:',',zone:'fz-rm'},{label:'.',shift:'>',code:'.',zone:'fz-rr'},{label:'/',shift:'?',code:'/',zone:'fz-rp'},{label:'Shift',code:'SHIFT_R',zone:'fz-rp',w:'2.05'}],
+      [{label:'Space',code:' ',zone:'fz-th',w:'6.5'}]
+    ];
+
+    const FINGER_NAMES = { LP:'Left Pinky', LR:'Left Ring', LM:'Left Middle', LI:'Left Index', RI:'Right Index', RM:'Right Middle', RR:'Right Ring', RP:'Right Pinky', TH:'Thumb (Space)' };
+    const ZONE_TO_FINGER = { 'fz-lp':'LP','fz-lr':'LR','fz-lm':'LM','fz-li':'LI','fz-ri':'RI','fz-rm':'RM','fz-rr':'RR','fz-rp':'RP','fz-th':'TH' };
+    const LEFT_FINGERS = new Set(['LP','LR','LM','LI']);
+    const FINGER_MAP = {};
+    KB_ROWS.forEach(row => row.forEach(k => {
+      if (k.gap) return;
+      const f = ZONE_TO_FINGER[k.zone];
+      if (!f) return;
+      if (k.code.length === 1) {
+        FINGER_MAP[k.code] = { key: k.code, finger: f, shift: null };
+        if (/[a-z]/.test(k.code)) FINGER_MAP[k.code.toUpperCase()] = { key: k.code, finger: f, shift: LEFT_FINGERS.has(f) ? 'SHIFT_R' : 'SHIFT_L' };
+      }
+      if (k.shift) FINGER_MAP[k.shift] = { key: k.code, finger: f, shift: LEFT_FINGERS.has(f) ? 'SHIFT_R' : 'SHIFT_L' };
+    }));
+
+    // =========================================================
+    // 2. STATE & STORAGE
+    // =========================================================
+    const STORAGE_KEY = 'typing_master_pro_v2';
+    const DEFAULT_STATE = {
+      userName: 'Student',
+      theme: 'light',
+      settings: { goalWpm: 40, goalAcc: 96, errorMode: 'strict', showKeyboard: true, showHands: true, sound: true },
+      completedExercises: {},
+      history: [],
+      keyStats: {},
+      bigramStats: {},
+      abcBestAz: null,
+      abcBestZa: null
+    };
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const p = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...p, settings: { ...DEFAULT_STATE.settings, ...(p.settings || {}) } };
+      } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+    }
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+    let state = loadState();
+    let activeView = 'studying';
+    let activeCourseId = 'touch-typing';
+    let activeLessonId = 'tt-1';
+    let selectedTestId = 'tp-forest';
+    let selectedTestDuration = 120;
+    let activeGameTab = 'bubbles';
+    let activeStatsTab = 'speed';
+
+    // Audio
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.settings.sound) return;
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      if (type === 'click') {
+        o.type = 'triangle'; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(190, now + 0.032);
+        g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        o.start(now); o.stop(now + 0.04);
+      } else if (type === 'error') {
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(155, now);
+        g.gain.setValueAtTime(0.065, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        o.start(now); o.stop(now + 0.11);
+      } else if (type === 'pop') {
+        o.type = 'sine'; o.frequency.setValueAtTime(640, now); o.frequency.exponentialRampToValueAtTime(1120, now + 0.06);
+        g.gain.setValueAtTime(0.075, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+        o.start(now); o.stop(now + 0.075);
+      } else if (type === 'complete') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator(), gn = audioCtx.createGain();
+          osc.type = 'sine'; osc.frequency.value = f; osc.connect(gn); gn.connect(audioCtx.destination);
+          gn.gain.setValueAtTime(0.001, now + idx * 0.075); gn.gain.linearRampToValueAtTime(0.075, now + idx * 0.075 + 0.02);
+          gn.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.24);
+          osc.start(now + idx * 0.075); osc.stop(now + idx * 0.075 + 0.26);
+        });
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.remove('hidden');
+      clearTimeout(showToast._t); showToast._t = setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+    function escapeHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function formatClock(sec) { const s = Math.max(0, Math.floor(sec)); return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; }
+    function getAllExercises() { const a = []; COURSES.forEach(c => c.lessons.forEach(l => l.exercises.forEach(e => a.push({course:c,lesson:l,ex:e})))); return a; }
+
+    function getWeakKeys() {
+      return Object.entries(state.keyStats)
+        .map(([k, v]) => { const total = v.hits + v.misses; return { key: k, hits: v.hits, misses: v.misses, total, acc: total ? Math.round((v.hits/total)*100) : 100 }; })
+        .filter(x => x.total >= 2 && x.acc < 95)
+        .sort((a, b) => a.acc - b.acc);
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('theme-dark', state.theme === 'dark');
+      document.getElementById('theme-icon').setAttribute('data-lucide', state.theme === 'dark' ? 'sun' : 'moon');
+      document.getElementById('theme-label').textContent = state.theme === 'dark' ? 'Light Pro' : 'Dark Mode';
+      document.getElementById('sound-icon').setAttribute('data-lucide', state.settings.sound ? 'volume-2' : 'volume-x');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateHeaderAndSidebar() {
+      document.getElementById('user-name-label').textContent = state.userName;
+      document.getElementById('user-avatar').textContent = (state.userName || 'S').charAt(0).toUpperCase();
+      document.getElementById('header-goal').textContent = `${state.settings.goalWpm} WPM / ${state.settings.goalAcc}%`;
+      const avgWpm = state.history.length ? Math.round(state.history.reduce((s, r) => s + r.net, 0) / state.history.length) : 0;
+      document.getElementById('header-avg').textContent = `${avgWpm} WPM`;
+      document.getElementById('sb-completed').textContent = `${Object.keys(state.completedExercises).length} / ${getAllExercises().length}`;
+      document.getElementById('sb-best-wpm').textContent = `${state.history.reduce((m, r) => Math.max(m, r.net), 0)} WPM`;
+      document.getElementById('sb-weak-keys').textContent = getWeakKeys().length;
+      const c = COURSES.find(x => x.id === activeCourseId) || COURSES[0];
+      document.getElementById('header-subtitle').textContent = `${c.title} • ${c.lessons.length} Lessons`;
+    }
+
+    let currentGuideCtx = null;
+    function openGuideChapter(course, lesson, ex) {
+      currentGuideCtx = { course, lesson, ex };
+      const idx = lesson.exercises.findIndex(e => e.id === ex.id);
+      document.getElementById('guide-badge').textContent = ex.type;
+      document.getElementById('guide-title').textContent = ex.title;
+      document.getElementById('guide-subtitle').textContent = `${course.title} • Lesson ${lesson.num} • Chapter ${lesson.num}.${idx + 1}`;
+      document.getElementById('guide-body').innerHTML = `
+        <div class="space-y-2.5">
+          ${(ex.points || []).map(p => `<div class="surface-alt rounded-lg p-3.5 flex items-start gap-2.5"><span class="w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">✓</span><span>${escapeHtml(p)}</span></div>`).join('')}
+        </div>
+        <div class="rounded-lg p-3.5 text-xs font-semibold" style="background: var(--accent-soft); color: var(--accent);">
+          <strong>Pro Tip:</strong> ${escapeHtml(ex.tip)}
+        </div>
+      `;
+      document.getElementById('guide-prev-btn').classList.toggle('invisible', idx === 0);
+      switchView('guide');
+    }
+
+    function switchView(view) {
+      if (activeView === 'drill' && view !== 'drill') stopDrillTimer();
+      if (activeView === 'games' && view !== 'games') stopAllGames();
+      activeView = view;
+      ['studying','review','guide','drill','results','test','games','meter','stats','settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view || (view === 'drill' && btn.dataset.view === (drill.kind === 'test' ? 'test' : drill.kind === 'meter' ? 'meter' : drill.kind === 'review' ? 'review' : 'studying')));
+      });
+      document.getElementById('sidebar').classList.add('translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.add('hidden');
+      if (view === 'studying') renderStudying();
+      if (view === 'review') renderReviewView();
+      if (view === 'test') renderTestSetup();
+      if (view === 'games') renderGamesView();
+      if (view === 'meter') renderMeterView();
+      if (view === 'stats') renderStatsView();
+      if (view === 'settings') renderSettingsView();
+      updateHeaderAndSidebar();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================
+    // 3. STUDYING
+    // =========================================================
+    function renderStudying() {
+      const tabsEl = document.getElementById('course-tabs');
+      tabsEl.innerHTML = COURSES.map(c => `
+        <button data-course="${c.id}" class="px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer ${c.id === activeCourseId ? 'bg-[#1a66b8] text-white' : 'surface-alt'}">${c.title.replace(' Course','')}</button>
+      `).join('');
+      tabsEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+        activeCourseId = b.dataset.course;
+        activeLessonId = COURSES.find(c => c.id === activeCourseId).lessons[0].id;
+        renderStudying(); updateHeaderAndSidebar();
+      }));
+      const course = COURSES.find(c => c.id === activeCourseId) || COURSES[0];
+      document.getElementById('active-course-badge').textContent = course.badge;
+      document.getElementById('active-course-title').textContent = course.title;
+      document.getElementById('active-course-desc').textContent = course.desc;
+      let total = 0, done = 0;
+      course.lessons.forEach(l => l.exercises.forEach(e => { total++; if (state.completedExercises[e.id]) done++; }));
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('course-progress-pct').textContent = `${pct}%`;
+      document.getElementById('course-progress-text').textContent = `${done} / ${total} exercises`;
+      document.getElementById('course-progress-bar').style.width = `${pct}%`;
+
+      const listEl = document.getElementById('lessons-list');
+      listEl.innerHTML = course.lessons.map(l => {
+        const dc = l.exercises.filter(e => state.completedExercises[e.id]).length;
+        const isDone = dc === l.exercises.length, isSel = l.id === activeLessonId;
+        return `
+          <button data-lesson="${l.id}" class="w-full text-left p-3 rounded-lg border flex items-center justify-between gap-2 cursor-pointer ${isSel ? 'border-[#1a66b8]' : 'surface'}" style="${isSel ? 'background: var(--accent-soft);' : ''}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-md shrink-0 flex items-center justify-center text-xs font-extrabold ${isDone ? 'bg-emerald-600 text-white' : isSel ? 'bg-[#1a66b8] text-white' : 'surface-alt'}">${isDone ? '✓' : l.num}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-xs truncate">${l.num}. ${l.title}</div>
+                <div class="text-[10px] mono truncate" style="color: var(--text-secondary);">Keys: ${escapeHtml(l.keys)} • ${l.mins}m</div>
+              </div>
+            </div>
+            <span class="text-[11px] mono font-bold" style="color: ${isDone ? 'var(--good)' : 'var(--text-secondary)'};">${dc}/${l.exercises.length}</span>
+          </button>`;
+      }).join('');
+      listEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { activeLessonId = b.dataset.lesson; renderStudying(); }));
+
+      const lesson = course.lessons.find(l => l.id === activeLessonId) || course.lessons[0];
+      const detail = document.getElementById('lesson-detail-panel');
+      detail.innerHTML = `
+        <div class="pb-3 mb-3 border-b" style="border-color: var(--border-subtle);">
+          <div class="text-[10px] font-bold uppercase tracking-wider" style="color: var(--accent);">Lesson ${lesson.num} of ${course.lessons.length}</div>
+          <h3 class="text-lg font-extrabold">${lesson.title}</h3>
+          <p class="text-xs" style="color: var(--text-secondary);">Keys: <span class="mono font-bold px-1.5 py-0.5 rounded surface-alt">${escapeHtml(lesson.keys)}</span></p>
+        </div>
+        <div class="space-y-2">
+          ${lesson.exercises.map((ex, i) => {
+            const rec = state.completedExercises[ex.id];
+            return `
+              <div class="surface-alt rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent);">${ex.type}</span>
+                    <span class="text-xs font-bold">${lesson.num}.${i+1} ${ex.title}</span>
+                  </div>
+                  <div class="text-[11px] mt-0.5" style="color: var(--text-secondary);">
+                    ${ex.isGuide ? 'Interactive Guide' : Math.round(ex.duration/60)+' min'} ${rec ? (ex.isGuide ? '• <span class="text-emerald-600 font-bold">Completed ✓</span>' : `• <span class="text-emerald-600 font-bold">Best: ${rec.bestNet} WPM (${rec.bestAcc}%)</span>`) : ''}
+                  </div>
+                </div>
+                <button data-start-ex="${ex.id}" class="px-3.5 py-1.5 rounded-md bg-[#1a66b8] text-white text-xs font-bold cursor-pointer">${rec ? 'Retry' : 'Begin'}</button>
+              </div>`;
+          }).join('')}
+        </div>`;
+      detail.querySelectorAll('[data-start-ex]').forEach(btn => btn.addEventListener('click', () => {
+        const ex = lesson.exercises.find(e => e.id === btn.dataset.startEx);
+        if (ex.isGuide) openGuideChapter(course, lesson, ex);
+        else startDrill({ kind:'course', courseId:course.id, lessonId:lesson.id, exId:ex.id, label:`${course.title} • Lesson ${lesson.num}`, title:`${lesson.num}. ${ex.title}`, text:ex.text, duration:ex.duration, tip:ex.tip });
+      }));
+    }
+
+    // =========================================================
+    // 4. REVIEW VIEW (EXACT usr2_06.gif!)
+    // =========================================================
+    let diffKeysChart = null;
+    function renderReviewView() {
+      const weak = getWeakKeys();
+      document.getElementById('rev-difficult-preview').textContent = weak.length ? weak.slice(0, 6).map(w => w.key).join('') : 'none yet';
+      const studied = Object.keys(state.keyStats).slice(0, 8).join('') || 'asdfjkl';
+      document.getElementById('rev-studied-preview').textContent = studied;
+
+      // Vertical bar chart "All Difficult Keys"
+      const sorted = Object.entries(state.keyStats)
+        .map(([k, v]) => { const t = v.hits + v.misses; return { key: k.toUpperCase(), errRate: t ? Math.round((v.misses / t) * 100) : 0, misses: v.misses }; })
+        .filter(x => x.misses > 0)
+        .sort((a, b) => b.errRate - a.errRate)
+        .slice(0, 12);
+
+      if (diffKeysChart) diffKeysChart.destroy();
+      if (window.Chart) {
+        diffKeysChart = new Chart(document.getElementById('chart-difficult-keys'), {
+          type: 'bar',
+          data: {
+            labels: sorted.length ? sorted.map(x => x.key) : ['No errors recorded yet'],
+            datasets: [{
+              label: 'Error %',
+              data: sorted.length ? sorted.map(x => x.errRate) : [0],
+              backgroundColor: sorted.map(x => x.errRate >= 20 ? '#f59f00' : x.errRate >= 10 ? '#fcc419' : '#748ffc'),
+              borderColor: '#1a66b8',
+              borderWidth: 1,
+              borderRadius: 3
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, max: Math.max(30, ...sorted.map(x => x.errRate + 5)), title: { display: true, text: 'Error Rate % (OK < 10%, Difficult 10-20%, Problematic > 20%)' } }
+            }
+          }
+        });
+      }
+    }
+
+    // =========================================================
+    // 5. VIRTUAL KEYBOARD & DRILL ENGINE
+    // =========================================================
+    function buildVirtualKeyboard() {
+      const container = document.getElementById('virtual-keyboard');
+      container.innerHTML = KB_ROWS.map(row => `
+        <div class="flex gap-1 justify-center min-w-[540px]">
+          ${row.map(k => k.gap ? `<div class="kb-gap"></div>` : `
+            <div class="vk-key ${k.zone} ${k.bump ? 'home-bump' : ''}" data-code="${escapeHtml(k.code)}" style="flex: ${k.w || 1};">
+              ${k.shift ? `<span class="text-[8px] opacity-65 leading-none">${escapeHtml(k.shift)}</span>` : ''}
+              <span class="leading-none">${escapeHtml(k.label)}</span>
+            </div>`).join('')}
+        </div>`).join('');
+    }
+
+    function buildStepProgressBars() {
+      const el = document.getElementById('step-progress-bars');
+      const heights = [18, 25, 33, 41, 49, 57, 66, 75, 86, 100];
+      el.innerHTML = heights.map((h, i) => `<div class="step-bar" data-step="${i}" style="height: ${h}%;"></div>`).join('');
+    }
+
+    function updateStepProgressBars(pct) {
+      const filled = Math.ceil((pct / 100) * 10);
+      document.querySelectorAll('#step-progress-bars .step-bar').forEach((bar, i) => {
+        bar.classList.toggle('filled', i < filled);
+      });
+    }
+
+    function highlightNextKey(ch) {
+      document.querySelectorAll('.vk-key.target, .vk-key.target-shift').forEach(el => el.classList.remove('target', 'target-shift'));
+      document.querySelectorAll('.finger-dot').forEach(el => el.classList.remove('active', 'active-shift'));
+      const badge = document.getElementById('next-key-badge'), fLbl = document.getElementById('next-finger-label'), shBadge = document.getElementById('shift-hint-badge');
+      if (!ch) { badge.textContent = '✓'; fLbl.textContent = 'Done!'; shBadge.classList.add('hidden'); return; }
+      const info = FINGER_MAP[ch] || FINGER_MAP[ch.toLowerCase()];
+      badge.textContent = ch === ' ' ? 'Space' : ch;
+      if (!info) { fLbl.textContent = 'Press key'; shBadge.classList.add('hidden'); return; }
+      fLbl.textContent = FINGER_NAMES[info.finger] || info.finger;
+      const tk = document.querySelector(`.vk-key[data-code="${CSS.escape(info.key)}"]`);
+      if (tk) tk.classList.add('target');
+      const fd = document.querySelector(`.finger-dot[data-finger="${info.finger}"]`);
+      if (fd) fd.classList.add('active');
+      if (info.shift) {
+        shBadge.classList.remove('hidden');
+        shBadge.textContent = info.shift === 'SHIFT_L' ? 'Hold Left Shift' : 'Hold Right Shift';
+        const sk = document.querySelector(`.vk-key[data-code="${info.shift}"]`);
+        if (sk) sk.classList.add('target-shift');
+        const sf = info.shift === 'SHIFT_L' ? 'LP' : 'RP';
+        document.querySelectorAll(`.finger-dot[data-finger="${sf}"]`).forEach(el => el.classList.add('active-shift'));
+      } else { shBadge.classList.add('hidden'); }
+    }
+
+    function flashVirtualKey(ch, isGood) {
+      const info = FINGER_MAP[ch] || FINGER_MAP[ch.toLowerCase()];
+      const code = info ? info.key : (ch === ' ' ? ' ' : ch.toLowerCase());
+      const el = document.querySelector(`.vk-key[data-code="${CSS.escape(code)}"]`);
+      if (!el) return;
+      const cls = isGood ? 'pressed-good' : 'pressed-bad';
+      el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 150);
+    }
+
+    let drill = { active:false, paused:false, started:false, kind:'course', courseId:null, lessonId:null, exId:null, label:'', title:'', text:'', baseDuration:120, duration:120, timeLeft:120, elapsed:0, index:0, charStates:[], totalHits:0, correctHits:0, errorHits:0, sessionKeyStats:{}, wrongWords:new Set(), timerId:null, tip:'', passWpm:null };
+    let lastResult = null;
+
+    function startDrill(cfg) {
+      stopDrillTimer();
+      drill = {
+        active:true, paused:false, started:false,
+        kind:cfg.kind, courseId:cfg.courseId||null, lessonId:cfg.lessonId||null, exId:cfg.exId||null,
+        label:cfg.label||'', title:cfg.title||'', text:cfg.text.replace(/\s+/g,' ').trim(),
+        baseDuration:cfg.duration||120, duration:cfg.duration||120, timeLeft:cfg.duration||120,
+        elapsed:0, index:0, charStates:[], totalHits:0, correctHits:0, errorHits:0,
+        sessionKeyStats:{}, wrongWords:new Set(), timerId:null, tip:cfg.tip||'Type the text cleanly to begin.', passWpm:cfg.passWpm||null
+      };
+      drill.charStates = new Array(drill.text.length).fill('pending');
+      document.getElementById('drill-course-label').textContent = drill.label;
+      document.getElementById('drill-title').textContent = drill.title;
+      document.getElementById('drill-tip-text').textContent = drill.tip;
+      document.getElementById('drill-duration-override').value = 'default';
+      document.getElementById('drill-pause-overlay').classList.add('hidden');
+      document.getElementById('drill-pause-text').textContent = 'Pause';
+      document.getElementById('drill-keyboard-card').classList.toggle('hidden', !state.settings.showKeyboard);
+      document.getElementById('hand-guide-container').classList.toggle('hidden', !state.settings.showHands);
+
+      buildVirtualKeyboard();
+      buildStepProgressBars();
+      renderDrillText();
+      updateLiveMetrics();
+      highlightNextKey(drill.text[0]);
+      switchView('drill');
+      const inp = document.getElementById('typing-input-capture');
+      if (inp) { inp.value = ''; inp.focus({ preventScroll:true }); }
+    }
+
+    function stopDrillTimer() { if (drill.timerId) { clearInterval(drill.timerId); drill.timerId = null; } }
+    function startDrillTimer() {
+      if (drill.timerId || drill.paused) return;
+      drill.started = true;
+      drill.timerId = setInterval(() => {
+        if (drill.paused || !drill.active) return;
+        drill.elapsed++;
+        drill.timeLeft = Math.max(0, drill.duration - drill.elapsed);
+        updateLiveMetrics();
+        if (drill.timeLeft <= 0) finishDrill();
+      }, 1000);
+    }
+
+    function toggleDrillPause() {
+      if (!drill.active) return;
+      drill.paused = !drill.paused;
+      document.getElementById('drill-pause-overlay').classList.toggle('hidden', !drill.paused);
+      document.getElementById('drill-pause-text').textContent = drill.paused ? 'Resume' : 'Pause';
+      if (!drill.paused) document.getElementById('typing-input-capture').focus({ preventScroll:true });
+    }
+
+    function renderDrillText() {
+      const container = document.getElementById('drill-text-display');
+      const win = 220;
+      let start = Math.max(0, drill.index - 60);
+      if (start > 0) { const sp = drill.text.indexOf(' ', start); if (sp !== -1 && sp < drill.index) start = sp + 1; }
+      const end = Math.min(drill.text.length, start + win);
+      let html = '';
+      for (let i = start; i < end; i++) {
+        const ch = drill.text[i];
+        const disp = ch === ' ' ? (i === drill.index ? '␣' : ' ') : escapeHtml(ch);
+        let cls = 'ch-pending';
+        if (i === drill.index) cls = 'ch-current';
+        else if (drill.charStates[i] === 'correct') cls = 'ch-correct';
+        else if (drill.charStates[i] === 'wrong') cls = 'ch-wrong';
+        html += `<span class="${cls}">${disp}</span>`;
+      }
+      container.innerHTML = html;
+      document.getElementById('drill-char-counter').textContent = `${drill.index} / ${drill.text.length}`;
+    }
+
+    function computeMetrics() {
+      const mins = Math.max(drill.elapsed, 1) / 60;
+      const gross = drill.started ? Math.round((drill.totalHits / 5) / mins) : 0;
+      const effErr = state.settings.errorMode === 'strict' ? drill.errorHits : drill.charStates.filter(s => s === 'wrong').length;
+      const net = drill.started ? Math.max(0, Math.round(gross - (effErr / mins))) : 0;
+      const acc = drill.totalHits > 0 ? Math.round((drill.correctHits / drill.totalHits) * 100) : 100;
+      return { gross, net, acc, errors: drill.errorHits };
+    }
+
+    function updateLiveMetrics() {
+      const m = computeMetrics();
+      document.getElementById('live-timer').textContent = formatClock(drill.timeLeft);
+      document.getElementById('live-net-wpm').textContent = m.net;
+      document.getElementById('live-gross-wpm').textContent = m.gross;
+      document.getElementById('live-accuracy').textContent = `${m.acc}%`;
+      document.getElementById('live-errors').textContent = m.errors;
+      const pct = drill.text.length ? Math.round((drill.index / drill.text.length) * 100) : 0;
+      updateStepProgressBars(pct);
+    }
+
+    function recordStats(expected, hit) {
+      const k = expected.toLowerCase();
+      if (k !== ' ') {
+        if (!state.keyStats[k]) state.keyStats[k] = { hits:0, misses:0 };
+        if (!drill.sessionKeyStats[k]) drill.sessionKeyStats[k] = { hits:0, misses:0 };
+        hit ? (state.keyStats[k].hits++, drill.sessionKeyStats[k].hits++) : (state.keyStats[k].misses++, drill.sessionKeyStats[k].misses++);
+      }
+      // Record Bigram (2-key pair) for TypingMaster 12 style analytics
+      if (drill.index > 0) {
+        const pair = (drill.text[drill.index - 1] + expected).toLowerCase();
+        if (/^[a-z]{2}$/.test(pair)) {
+          if (!state.bigramStats[pair]) state.bigramStats[pair] = { hits:0, misses:0 };
+          hit ? state.bigramStats[pair].hits++ : state.bigramStats[pair].misses++;
+        }
+      }
+    }
+
+    function handleDrillKey(key) {
+      if (!drill.active || drill.paused) return;
+      if (key === 'Escape') { toggleDrillPause(); return; }
+      if (key === 'Backspace') {
+        if (state.settings.errorMode === 'free' && drill.index > 0) {
+          drill.index--; drill.charStates[drill.index] = 'pending';
+          renderDrillText(); highlightNextKey(drill.text[drill.index]); updateLiveMetrics();
+        }
+        return;
+      }
+      if (key.length !== 1) return;
+      if (!drill.started) startDrillTimer();
+
+      const expected = drill.text[drill.index];
+      if (!expected) return;
+      drill.totalHits++;
+      if (key === expected) {
+        drill.correctHits++; drill.charStates[drill.index] = 'correct';
+        recordStats(expected, true); flashVirtualKey(key, true); playTone('click');
+        drill.index++;
+      } else {
+        drill.errorHits++;
+        recordStats(expected, false);
+        let s = drill.index, e = drill.index;
+        while (s > 0 && drill.text[s-1] !== ' ') s--;
+        while (e < drill.text.length && drill.text[e] !== ' ') e++;
+        const w = drill.text.slice(s, e).trim();
+        if (w) drill.wrongWords.add(w);
+        flashVirtualKey(key, false); playTone('error');
+        if (state.settings.errorMode === 'free') { drill.charStates[drill.index] = 'wrong'; drill.index++; }
+        else { const cur = document.querySelector('#drill-text-display .ch-current'); if (cur) { cur.classList.add('ch-wrong'); setTimeout(() => cur.classList.remove('ch-wrong'), 180); } }
+      }
+      updateLiveMetrics();
+      if (drill.index >= drill.text.length) finishDrill();
+      else { renderDrillText(); highlightNextKey(drill.text[drill.index]); }
+    }
+
+    function finishDrill() {
+      stopDrillTimer(); drill.active = false; playTone('complete');
+      const m = computeMetrics();
+      const timeSec = Math.max(1, drill.elapsed);
+      const goalW = drill.passWpm || state.settings.goalWpm;
+      const passed = m.net >= goalW && m.acc >= state.settings.goalAcc;
+
+      const entry = {
+        id:'run-'+Date.now(), ts:new Date().toISOString(), kind:drill.kind, title:drill.title,
+        courseId:drill.courseId, lessonId:drill.lessonId, exId:drill.exId,
+        gross:m.gross, net:m.net, acc:m.acc, errors:m.errors, timeSec, chars:drill.totalHits
+      };
+      state.history.push(entry);
+      if (drill.kind === 'course' && drill.exId) {
+        const prev = state.completedExercises[drill.exId];
+        state.completedExercises[drill.exId] = { bestNet:prev?Math.max(prev.bestNet,m.net):m.net, bestGross:prev?Math.max(prev.bestGross,m.gross):m.gross, bestAcc:prev?Math.max(prev.bestAcc,m.acc):m.acc, runs:(prev?prev.runs:0)+1 };
+      }
+      saveState();
+
+      lastResult = { ...entry, passed, goalW, sessionKeyStats:{...drill.sessionKeyStats}, wrongWords:Array.from(drill.wrongWords), cfg:{ kind:drill.kind, courseId:drill.courseId, lessonId:drill.lessonId, exId:drill.exId, label:drill.label, title:drill.title, text:drill.text, duration:drill.baseDuration, tip:drill.tip, passWpm:drill.passWpm } };
+      renderResultsView();
+      switchView('results');
+    }
+
+    function renderResultsView() {
+      if (!lastResult) return;
+      const r = lastResult;
+      const badge = document.getElementById('res-status-badge');
+      badge.className = r.passed ? 'text-xs font-bold uppercase px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800' : 'text-xs font-bold uppercase px-2.5 py-0.5 rounded bg-amber-100 text-amber-800';
+      badge.textContent = r.passed ? 'Goal Reached!' : 'Keep Practicing';
+      document.getElementById('res-title').textContent = r.title;
+      document.getElementById('res-subtitle').textContent = `Target: ${r.goalW} WPM / ${state.settings.goalAcc}% accuracy`;
+      document.getElementById('res-timestamp').textContent = new Date(r.ts).toLocaleString();
+      document.getElementById('res-net-wpm').textContent = r.net;
+      document.getElementById('res-gross-wpm').textContent = r.gross;
+      document.getElementById('res-accuracy').textContent = `${r.acc}%`;
+      document.getElementById('res-errors-label').textContent = `${r.errors} error${r.errors===1?'':'s'}`;
+      document.getElementById('res-time').textContent = formatClock(r.timeSec);
+      document.getElementById('res-chars-label').textContent = `${r.chars} keystrokes`;
+      document.getElementById('res-cert-btn').classList.toggle('hidden', r.kind !== 'test');
+
+      const dk = Object.entries(r.sessionKeyStats).map(([k,v]) => { const t=v.hits+v.misses; return { key:k, misses:v.misses, acc:t?Math.round((v.hits/t)*100):100 }; }).filter(x => x.misses > 0).sort((a,b) => a.acc - b.acc).slice(0, 6);
+      const dkEl = document.getElementById('res-difficult-keys'), tb = document.getElementById('res-train-weak-btn');
+      if (!dk.length) { dkEl.innerHTML = `<p class="text-emerald-600 font-semibold">No difficult keys this session!</p>`; tb.classList.add('hidden'); }
+      else {
+        dkEl.innerHTML = dk.map(x => `<div class="flex items-center gap-2"><span class="w-6 h-6 rounded bg-amber-100 text-amber-800 font-bold mono flex items-center justify-center uppercase">${escapeHtml(x.key)}</span><div class="flex-1 h-2 rounded-full surface overflow-hidden"><div class="h-full ${x.acc<80?'bg-red-500':'bg-amber-500'}" style="width:${x.acc}%;"></div></div><span class="mono font-bold">${x.acc}%</span></div>`).join('');
+        tb.classList.remove('hidden'); tb.onclick = () => launchWeakKeyDrill(dk.map(d => d.key), 'keyboard');
+      }
+      const wwEl = document.getElementById('res-wrong-words');
+      wwEl.innerHTML = r.wrongWords.length ? r.wrongWords.slice(0,14).map(w => `<span class="px-2 py-0.5 rounded bg-red-100 text-red-700 mono font-semibold">${escapeHtml(w)}</span>`).join('') : `<span class="text-emerald-600 font-semibold">Zero mistyped words!</span>`;
+    }
+
+    function launchWeakKeyDrill(keys, method) {
+      const target = (keys && keys.length ? keys : getWeakKeys().map(w => w.key)).slice(0, 6);
+      if (!target.length) { showToast('No weak keys recorded yet — type a lesson first!'); return; }
+      let text = '';
+      if (method === 'word') {
+        const matched = ARCADE_WORDS.filter(w => target.some(k => w.includes(k)));
+        const pool = matched.length >= 6 ? matched : ARCADE_WORDS;
+        text = Array.from({length: 18}, () => pool[Math.floor(Math.random()*pool.length)]).join(' ');
+      } else {
+        text = Array.from({length: 22}, (_, i) => Array.from({length: 3 + (i%3)}, () => target[Math.floor(Math.random()*target.length)]).join('')).join(' ');
+      }
+      startDrill({ kind:'review', label:`Custom Review (${method === 'word' ? 'Word Drill' : 'Keyboard Drill'})`, title:`Review Keys: ${target.join(' ').toUpperCase()}`, text, duration:120, tip:'Focus on smooth accuracy for your selected review keys.' });
+    }
+
+    // =========================================================
+    // 6. TEST SETUP
+    // =========================================================
+    function renderTestSetup() {
+      const list = document.getElementById('test-passages-list');
+      list.innerHTML = TEST_PASSAGES.map(p => `
+        <label class="flex items-start gap-2.5 p-3 rounded-lg border cursor-pointer ${selectedTestId === p.id ? 'border-[#1a66b8]' : ''}" style="${selectedTestId === p.id ? 'background: var(--accent-soft);' : 'background: var(--bg-surface-alt); border-color: var(--border-subtle);'}">
+          <input type="radio" name="test-source" value="${p.id}" ${selectedTestId === p.id ? 'checked' : ''} class="mt-1 accent-[#1a66b8]" />
+          <div class="min-w-0">
+            <div class="flex items-center gap-2"><span class="font-bold text-xs">${p.title}</span><span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded surface">${p.difficulty}</span></div>
+            <p class="text-[11px] mt-0.5 line-clamp-2" style="color: var(--text-secondary);">${escapeHtml(p.text)}</p>
+          </div>
+        </label>`).join('');
+      list.querySelectorAll('input').forEach(r => r.addEventListener('change', () => { selectedTestId = r.value; renderTestSetup(); }));
+      const dg = document.getElementById('test-duration-grid');
+      dg.innerHTML = [{s:60,l:'1 min'},{s:120,l:'2 min'},{s:300,l:'5 min'},{s:600,l:'10 min'},{s:900,l:'15 min'},{s:1200,l:'20 min'}].map(d => `
+        <button data-dur="${d.s}" class="py-2 rounded-lg text-xs font-bold border cursor-pointer ${selectedTestDuration===d.s?'bg-[#1a66b8] text-white border-[#1a66b8]':'surface-alt'}">${d.l}</button>`).join('');
+      dg.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { selectedTestDuration = parseInt(b.dataset.dur,10); renderTestSetup(); }));
+    }
+
+    // =========================================================
+    // 7. GAMES: BUBBLES, CLOUDS, WORDTRIS, ABC SPRINT
+    // =========================================================
+    let bubState = { running:false, raf:null, timer:null, bubbles:[], score:0, level:1, lives:5 };
+    let clState = { running:false, raf:null, timer:null, clouds:[], score:0, count:0, missed:0 };
+    let wtState = { running:false, raf:null, timer:null, words:[], score:0, count:0, lives:5 };
+    let abcState = { idx:0, mode:'az', start:null, timer:null, letters:[] };
+
+    function stopAllGames() {
+      bubState.running = false; cancelAnimationFrame(bubState.raf); clearInterval(bubState.timer);
+      clState.running = false; cancelAnimationFrame(clState.raf); clearInterval(clState.timer);
+      wtState.running = false; cancelAnimationFrame(wtState.raf); clearInterval(wtState.timer);
+      clearInterval(abcState.timer); abcState.timer = null;
+    }
+
+    function renderGamesView() {
+      const tabs = [{id:'bubbles',label:'Bubbles'},{id:'clouds',label:'Clouds'},{id:'wordtris',label:'WordTris'},{id:'abc',label:'ABC Sprint'}];
+      const tEl = document.getElementById('game-selector-tabs');
+      tEl.innerHTML = tabs.map(t => `<button data-gtab="${t.id}" class="px-3 py-1.5 rounded-md text-xs font-bold cursor-pointer ${activeGameTab===t.id?'bg-[#1a66b8] text-white':'surface-alt'}">${t.label}</button>`).join('');
+      tEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { stopAllGames(); activeGameTab = b.dataset.gtab; renderGamesView(); }));
+      tabs.forEach(t => document.getElementById(`game-panel-${t.id}`).classList.toggle('hidden', t.id !== activeGameTab));
+      if (activeGameTab === 'abc') initAbcSprint();
+    }
+
+    // Bubbles
+    function getBubChars() { const m = document.getElementById('bub-mode').value; return m==='home'?'ASDFJKL;':m==='top'?'QWERTYUIOP':m==='numbers'?'0123456789':'ABCDEFGHIJKLMNOPQRSTUVWXYZ'; }
+    function startBubbles() {
+      stopAllGames();
+      const c = document.getElementById('bubbles-canvas'); c.width = c.clientWidth || 640; c.height = c.clientHeight || 320;
+      bubState = { running:true, raf:null, timer:null, bubbles:[], score:0, level:1, lives:5 };
+      document.getElementById('bub-overlay').classList.add('hidden');
+      const spawn = () => { const chars = getBubChars(); bubState.bubbles.push({ ch:chars[Math.floor(Math.random()*chars.length)], r:23, x:40+Math.random()*Math.max(40,c.width-80), y:c.height+24, speed:0.8+bubState.level*0.16 }); };
+      spawn(); bubState.timer = setInterval(() => bubState.running && spawn(), 1100);
+      const upd = () => { document.getElementById('bub-score').textContent=bubState.score; document.getElementById('bub-level').textContent=bubState.level; document.getElementById('bub-lives').textContent=bubState.lives; };
+      upd();
+      const loop = () => {
+        if (!bubState.running) return;
+        const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+        for (let i=bubState.bubbles.length-1; i>=0; i--) {
+          const b = bubState.bubbles[i]; b.y -= b.speed;
+          const g = ctx.createRadialGradient(b.x-7,b.y-7,3,b.x,b.y,b.r); g.addColorStop(0,'#fff'); g.addColorStop(1,'rgba(14,116,144,0.85)');
+          ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fillStyle=g; ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=2; ctx.stroke();
+          ctx.fillStyle='#0f2a46'; ctx.font='bold 18px "JetBrains Mono",monospace'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(b.ch,b.x,b.y+1);
+          if (b.y+b.r < 0) { bubState.bubbles.splice(i,1); bubState.lives--; playTone('error'); upd(); if (bubState.lives<=0) { bubState.running=false; clearInterval(bubState.timer); const ov=document.getElementById('bub-overlay'); ov.classList.remove('hidden'); ov.querySelector('h3').textContent=`Game Over — ${bubState.score}`; return; } }
+        }
+        bubState.raf = requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+    function handleBubbleKey(key) {
+      const up = key.toUpperCase(); let bi=-1, my=Infinity;
+      bubState.bubbles.forEach((b,i) => { if (b.ch===up && b.y<my) { my=b.y; bi=i; } });
+      if (bi!==-1) { bubState.bubbles.splice(bi,1); bubState.score+=10*bubState.level; if (bubState.score>=bubState.level*120) bubState.level++; playTone('pop'); document.getElementById('bub-score').textContent=bubState.score; document.getElementById('bub-level').textContent=bubState.level; }
+      else playTone('error');
+    }
+
+    // Clouds (Classic TypingMaster Pro Cloud Race)
+    function startClouds() {
+      stopAllGames();
+      const c = document.getElementById('clouds-canvas'); c.width = c.clientWidth || 640; c.height = c.clientHeight || 320;
+      clState = { running:true, raf:null, timer:null, clouds:[], score:0, count:0, missed:0 };
+      document.getElementById('cl-overlay').classList.add('hidden');
+      const inp = document.getElementById('cl-input'); inp.value = ''; inp.focus();
+      const upd = () => { document.getElementById('cl-score').textContent=clState.score; document.getElementById('cl-count').textContent=clState.count; document.getElementById('cl-missed').textContent=`${clState.missed} / 5`; };
+      upd();
+      const spawn = () => {
+        const word = ARCADE_WORDS[Math.floor(Math.random()*ARCADE_WORDS.length)];
+        clState.clouds.push({ word, x:-110, y:45+Math.random()*Math.max(40,c.height-95), speed:0.65+Math.min(1.4, clState.count*0.05) });
+      };
+      spawn(); clState.timer = setInterval(() => clState.running && spawn(), 2100);
+      const loop = () => {
+        if (!clState.running) return;
+        const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+        const typed = inp.value.trim().toLowerCase();
+        for (let i=clState.clouds.length-1; i>=0; i--) {
+          const cl = clState.clouds[i]; cl.x += cl.speed;
+          const match = typed && cl.word.startsWith(typed);
+          // Draw fluffy cloud
+          ctx.fillStyle = match ? '#dbeafe' : 'rgba(255,255,255,0.95)';
+          ctx.strokeStyle = match ? '#1a66b8' : 'rgba(148,163,184,0.35)';
+          ctx.lineWidth = match ? 2.5 : 1;
+          ctx.beginPath(); ctx.roundRect(cl.x, cl.y, Math.max(92, cl.word.length*13+24), 40, 20); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = match ? '#1a66b8' : '#0f172a';
+          ctx.font = 'bold 16px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(cl.word, cl.x + Math.max(92, cl.word.length*13+24)/2, cl.y + 20);
+          if (cl.x > c.width) {
+            clState.clouds.splice(i,1); clState.missed++; playTone('error'); upd();
+            if (clState.missed >= 5) { clState.running=false; clearInterval(clState.timer); const ov=document.getElementById('cl-overlay'); ov.classList.remove('hidden'); ov.querySelector('h3').textContent=`Game Over — ${clState.score}`; return; }
+          }
+        }
+        clState.raf = requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+
+    // WordTris
+    function startWordTris() {
+      stopAllGames();
+      const c = document.getElementById('wordtris-canvas'); c.width = c.clientWidth || 640; c.height = c.clientHeight || 320;
+      wtState = { running:true, raf:null, timer:null, words:[], score:0, count:0, lives:5 };
+      document.getElementById('wt-overlay').classList.add('hidden');
+      const inp = document.getElementById('wt-input'); inp.value=''; inp.focus();
+      const upd = () => { document.getElementById('wt-score').textContent=wtState.score; document.getElementById('wt-words').textContent=wtState.count; document.getElementById('wt-lives').textContent=wtState.lives; };
+      upd();
+      const spawn = () => { const word = ARCADE_WORDS[Math.floor(Math.random()*ARCADE_WORDS.length)]; wtState.words.push({ word, x:40+Math.random()*Math.max(80,c.width-140), y:22, speed:0.45+Math.min(1.2,wtState.count*0.04) }); };
+      spawn(); wtState.timer = setInterval(() => wtState.running && spawn(), 2100);
+      const loop = () => {
+        if (!wtState.running) return;
+        const ctx = c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height);
+        const typed = inp.value.trim().toLowerCase();
+        for (let i=wtState.words.length-1; i>=0; i--) {
+          const w = wtState.words[i]; w.y += w.speed;
+          const match = typed && w.word.startsWith(typed);
+          ctx.font='bold 16px "JetBrains Mono",monospace'; const tw=ctx.measureText(w.word).width+20;
+          ctx.fillStyle = match ? '#1a66b8' : '#334155'; ctx.beginPath(); ctx.roundRect(w.x-10,w.y-16,tw,28,7); ctx.fill();
+          ctx.fillStyle='#fff'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillText(w.word,w.x,w.y-1);
+          if (w.y > c.height-10) { wtState.words.splice(i,1); wtState.lives--; playTone('error'); upd(); if (wtState.lives<=0) { wtState.running=false; clearInterval(wtState.timer); const ov=document.getElementById('wt-overlay'); ov.classList.remove('hidden'); ov.querySelector('h3').textContent=`Game Over — ${wtState.score}`; return; } }
+        }
+        wtState.raf = requestAnimationFrame(loop);
+      };
+      requestAnimationFrame(loop);
+    }
+
+    // ABC Sprint
+    function initAbcSprint() {
+      clearInterval(abcState.timer); abcState.timer=null;
+      abcState.mode = document.getElementById('abc-mode').value;
+      const alpha = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      abcState.letters = abcState.mode==='za' ? alpha.reverse() : alpha;
+      abcState.idx = 0; abcState.start = null;
+      document.getElementById('abc-timer').textContent = '0.00s';
+      const best = abcState.mode==='za' ? state.abcBestZa : state.abcBestAz;
+      document.getElementById('abc-best').textContent = best ? `${best.toFixed(2)}s` : '—';
+      renderAbc();
+    }
+    function renderAbc() {
+      document.getElementById('abc-display').innerHTML = abcState.letters.map((l,i) => `<span class="w-9 h-9 rounded-lg flex items-center justify-center font-extrabold mono text-sm ${i<abcState.idx?'bg-emerald-600 text-white':i===abcState.idx?'bg-[#1a66b8] text-white scale-110':'surface-alt'}">${l}</span>`).join('');
+      document.getElementById('abc-next-hint').textContent = abcState.letters[abcState.idx] || 'Done!';
+    }
+    function handleAbcKey(key) {
+      const up = key.toUpperCase(), t = abcState.letters[abcState.idx]; if (!t) return;
+      if (up === t) {
+        if (abcState.idx === 0) { abcState.start = performance.now(); abcState.timer = setInterval(() => { document.getElementById('abc-timer').textContent = `${((performance.now()-abcState.start)/1000).toFixed(2)}s`; }, 40); }
+        playTone('click'); abcState.idx++; renderAbc();
+        if (abcState.idx >= abcState.letters.length) {
+          clearInterval(abcState.timer); abcState.timer = null;
+          const total = (performance.now()-abcState.start)/1000;
+          document.getElementById('abc-timer').textContent = `${total.toFixed(2)}s`; playTone('complete');
+          if (abcState.mode==='za') { if (!state.abcBestZa || total < state.abcBestZa) state.abcBestZa = total; }
+          else { if (!state.abcBestAz || total < state.abcBestAz) state.abcBestAz = total; }
+          saveState(); document.getElementById('abc-best').textContent = `${(abcState.mode==='za'?state.abcBestZa:state.abcBestAz).toFixed(2)}s`;
+        }
+      } else if (/^[A-Z]$/.test(up)) playTone('error');
+    }
+
+    // =========================================================
+    // 8. TYPING METER (KEYS + BIGRAM ANALYTICS)
+    // =========================================================
+    function renderMeterView() {
+      const entries = Object.entries(state.keyStats).map(([k,v]) => { const t=v.hits+v.misses; return { key:k, misses:v.misses, total:t, acc:t?Math.round((v.hits/t)*100):100 }; }).sort((a,b) => a.acc-b.acc);
+      const totalKeys = entries.reduce((s,x)=>s+x.total,0), totalHits = Object.values(state.keyStats).reduce((s,v)=>s+v.hits,0);
+      const weak = getWeakKeys();
+      document.getElementById('meter-total-keys').textContent = totalKeys;
+      document.getElementById('meter-avg-acc').textContent = totalKeys ? `${Math.round((totalHits/totalKeys)*100)}%` : '—';
+      document.getElementById('meter-weak-count').textContent = weak.length;
+      document.getElementById('meter-train-btn').disabled = entries.length === 0;
+      document.getElementById('meter-empty').classList.toggle('hidden', entries.length > 0);
+      document.getElementById('meter-grid').innerHTML = entries.map(x => {
+        const cls = x.acc<85?'bg-red-100 text-red-800 border-red-300':x.acc<95?'bg-amber-100 text-amber-800 border-amber-300':'bg-emerald-50 text-emerald-800 border-emerald-200';
+        return `<div class="rounded-lg border p-2 text-center ${cls}"><div class="text-base font-extrabold mono uppercase">${escapeHtml(x.key)}</div><div class="text-[11px] font-bold mono">${x.acc}%</div></div>`;
+      }).join('');
+
+      // Bigram Analytics
+      const bgs = Object.entries(state.bigramStats).map(([p,v]) => { const t=v.hits+v.misses; return { pair:p, misses:v.misses, total:t, acc:t?Math.round((v.hits/t)*100):100 }; }).filter(x=>x.total>=2).sort((a,b)=>a.acc-b.acc).slice(0,8);
+      document.getElementById('bigram-empty').classList.toggle('hidden', bgs.length > 0);
+      document.getElementById('bigram-list').innerHTML = bgs.map(b => `
+        <div class="flex items-center gap-2.5">
+          <span class="w-10 text-center py-0.5 rounded font-extrabold mono surface-alt uppercase">${escapeHtml(b.pair)}</span>
+          <div class="flex-1 h-2.5 rounded-full surface-alt overflow-hidden"><div class="h-full ${b.acc<85?'bg-red-500':b.acc<95?'bg-amber-500':'bg-emerald-500'}" style="width:${b.acc}%;"></div></div>
+          <span class="mono font-bold w-20 text-right">${b.acc}% (${b.misses} err)</span>
+        </div>`).join('');
+    }
+
+    // =========================================================
+    // 9. STATISTICS (DUAL GROSS/NET BAR CHARTS — usr2_08.png!)
+    // =========================================================
+    let grossBarChart = null, netBarChart = null, accLineChart = null;
+    function renderStatsView() {
+      const rows = state.history;
+      document.getElementById('st-sessions').textContent = rows.length;
+      document.getElementById('st-best-wpm').textContent = rows.reduce((m,r)=>Math.max(m,r.net),0);
+      const avgAcc = rows.length ? Math.round(rows.reduce((s,r)=>s+r.acc,0)/rows.length) : null;
+      document.getElementById('st-avg-acc').textContent = avgAcc !== null ? `${avgAcc}%` : '—';
+      document.getElementById('st-acc-goal-lbl').textContent = `${state.settings.goalAcc}%`;
+
+      document.getElementById('st-history-body').innerHTML = rows.length
+        ? rows.slice().reverse().map(r => `<tr class="border-b" style="border-color: var(--border-subtle);"><td class="py-2 pr-3">${new Date(r.ts).toLocaleDateString()}</td><td class="py-2 pr-3 font-semibold">${escapeHtml(r.title)}</td><td class="py-2 pr-3 mono">${r.gross}</td><td class="py-2 pr-3 mono font-bold text-emerald-600">${r.net}</td><td class="py-2 pr-3 mono font-bold">${r.acc}%</td><td class="py-2 mono">${formatClock(r.timeSec)}</td></tr>`).join('')
+        : `<tr><td colspan="6" class="py-6 text-center" style="color: var(--text-secondary);">No sessions completed yet.</td></tr>`;
+
+      const labels = rows.slice(-12).map((r,i) => { const d = new Date(r.ts); return `${d.getDate()}.${d.getMonth()+1}`; });
+      const gData = rows.slice(-12).map(r => r.gross);
+      const nData = rows.slice(-12).map(r => r.net);
+      const aData = rows.slice(-12).map(r => r.acc);
+      const maxY = Math.max(40, ...gData, ...nData) + 5;
+
+      // Inline plugin to draw exact TypingMaster OK / Good / Great horizontal lines
+      const thresholdPlugin = {
+        id: 'tmThresholds',
+        afterDraw(chart) {
+          const { ctx, chartArea: { left, right }, scales: { y } } = chart;
+          if (!y) return;
+          ctx.save();
+          ctx.font = 'bold 11px Inter, sans-serif';
+          ctx.textAlign = 'right';
+          [{ v:15, l:'OK' }, { v:25, l:'Good' }, { v:35, l:'Great' }].forEach(t => {
+            if (t.v <= y.max) {
+              const py = y.getPixelForValue(t.v);
+              ctx.strokeStyle = 'rgba(43, 138, 62, 0.35)';
+              ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(left, py); ctx.lineTo(right, py); ctx.stroke();
+              ctx.fillStyle = '#2b8a3e';
+              ctx.fillText(t.l, right - 6, py - 4);
+            }
+          });
+          ctx.restore();
+        }
+      };
+
+      if (grossBarChart) grossBarChart.destroy();
+      if (netBarChart) netBarChart.destroy();
+      if (accLineChart) accLineChart.destroy();
+
+      if (window.Chart) {
+        const barOpts = { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true, max:maxY } } };
+        grossBarChart = new Chart(document.getElementById('chart-gross-bars'), { type:'bar', data:{ labels:labels.length?labels:['No data'], datasets:[{ data:gData.length?gData:[0], backgroundColor:'#a5b4fc', borderColor:'#3730a3', borderWidth:1, maxBarThickness:36 }] }, options:barOpts, plugins:[thresholdPlugin] });
+        netBarChart = new Chart(document.getElementById('chart-net-bars'), { type:'bar', data:{ labels:labels.length?labels:['No data'], datasets:[{ data:nData.length?nData:[0], backgroundColor:'#a5b4fc', borderColor:'#3730a3', borderWidth:1, maxBarThickness:36 }] }, options:barOpts, plugins:[thresholdPlugin] });
+        accLineChart = new Chart(document.getElementById('chart-accuracy'), { type:'line', data:{ labels:labels.length?labels:['No data'], datasets:[{ label:'Accuracy %', data:aData.length?aData:[0], borderColor:'#1a66b8', backgroundColor:'rgba(26,102,184,0.12)', tension:0.25, fill:true }] }, options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } }, scales:{ y:{ min:Math.max(0, Math.min(...(aData.length?aData:[80]))-10), max:100 } } } });
+      }
+    }
+
+    // =========================================================
+    // 10. SETTINGS, MODALS & CERTIFICATE
+    // =========================================================
+    function renderSettingsView() {
+      document.getElementById('set-goal-wpm').value = state.settings.goalWpm;
+      document.getElementById('set-goal-wpm-val').textContent = state.settings.goalWpm;
+      document.getElementById('set-goal-acc').value = state.settings.goalAcc;
+      document.getElementById('set-goal-acc-val').textContent = `${state.settings.goalAcc}%`;
+      document.getElementById('set-error-mode').value = state.settings.errorMode;
+      document.getElementById('set-show-kb').checked = state.settings.showKeyboard;
+      document.getElementById('set-show-hands').checked = state.settings.showHands;
+      document.getElementById('set-sound').checked = state.settings.sound;
+    }
+
+    function openModal(html) { document.getElementById('modal-box').innerHTML = html; document.getElementById('modal-overlay').classList.remove('hidden'); if (window.lucide) lucide.createIcons(); }
+    function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); }
+
+    function openCertificateModal() {
+      const best = state.history.reduce((b, r) => (!b || r.net > b.net ? r : b), null);
+      const html = `
+        <div class="text-center border-4 border-double border-[#1a66b8] rounded-xl p-6 space-y-3 bg-white text-[#142233]">
+          <div class="text-xs font-bold uppercase tracking-[0.2em] text-[#1a66b8]">Certificate of Typing Proficiency</div>
+          <h3 class="text-2xl font-extrabold">TypingMaster Pro</h3>
+          <p class="text-xs text-slate-500">Awarded to</p>
+          <div class="text-2xl font-bold underline decoration-[#1a66b8] underline-offset-4">${escapeHtml(state.userName)}</div>
+          <div class="grid grid-cols-3 gap-2 py-2">
+            <div class="bg-slate-50 rounded p-2"><div class="text-xl font-extrabold mono text-emerald-700">${best?best.net:0}</div><div class="text-[10px] font-bold text-slate-500">NET WPM</div></div>
+            <div class="bg-slate-50 rounded p-2"><div class="text-xl font-extrabold mono text-blue-700">${best?best.gross:0}</div><div class="text-[10px] font-bold text-slate-500">GROSS WPM</div></div>
+            <div class="bg-slate-50 rounded p-2"><div class="text-xl font-extrabold mono">${best?best.acc:0}%</div><div class="text-[10px] font-bold text-slate-500">ACCURACY</div></div>
+          </div>
+          <p class="text-[11px] text-slate-500">Issued ${new Date().toLocaleDateString()}</p>
+        </div>`;
+      document.getElementById('certificate-print-area').innerHTML = html;
+      openModal(`${html}<div class="flex justify-end gap-2"><button id="m-close" class="px-4 py-2 rounded surface-alt text-xs font-bold cursor-pointer">Close</button><button id="m-print" class="px-4 py-2 rounded bg-[#1a66b8] text-white text-xs font-bold cursor-pointer">Print Certificate</button></div>`);
+      document.getElementById('m-close').onclick = closeModal;
+      document.getElementById('m-print').onclick = () => window.print();
+    }
+
+    // =========================================================
+    // 11. EVENT WIRING
+    // =========================================================
+    document.querySelectorAll('.nav-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => { document.getElementById('sidebar').classList.remove('translate-x-full'); document.getElementById('sidebar-backdrop').classList.remove('hidden'); });
+    document.getElementById('close-sidebar-btn').addEventListener('click', () => { document.getElementById('sidebar').classList.add('translate-x-full'); document.getElementById('sidebar-backdrop').classList.add('hidden'); });
+    document.getElementById('sidebar-backdrop').addEventListener('click', () => { document.getElementById('sidebar').classList.add('translate-x-full'); document.getElementById('sidebar-backdrop').classList.add('hidden'); });
+
+    document.getElementById('theme-toggle-btn').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); if (activeView==='stats') renderStatsView(); if (activeView==='review') renderReviewView(); });
+    document.getElementById('sound-toggle-btn').addEventListener('click', () => { state.settings.sound = !state.settings.sound; saveState(); applyTheme(); });
+    document.getElementById('user-profile-btn').addEventListener('click', () => {
+      openModal(`<h3 class="text-lg font-extrabold">User Name</h3><input id="m-uname" value="${escapeHtml(state.userName)}" class="w-full rounded-lg surface-alt px-3 py-2 text-sm font-semibold" /><div class="flex justify-end gap-2"><button id="m-c" class="px-4 py-2 rounded surface-alt text-xs font-bold cursor-pointer">Cancel</button><button id="m-s" class="px-4 py-2 rounded bg-[#1a66b8] text-white text-xs font-bold cursor-pointer">Save</button></div>`);
+      document.getElementById('m-c').onclick = closeModal;
+      document.getElementById('m-s').onclick = () => { const v=document.getElementById('m-uname').value.trim(); if (v) { state.userName=v; saveState(); updateHeaderAndSidebar(); } closeModal(); };
+    });
+
+    document.getElementById('continue-course-btn').addEventListener('click', () => {
+      const c = COURSES.find(x => x.id === activeCourseId) || COURSES[0];
+      let target = null;
+      for (const l of c.lessons) for (const e of l.exercises) if (!state.completedExercises[e.id]) { target = {c,l,e}; break; }
+      if (!target) target = { c, l:c.lessons[0], e:c.lessons[0].exercises[0] };
+      if (target.e.isGuide) openGuideChapter(target.c, target.l, target.e);
+      else startDrill({ kind:'course', courseId:target.c.id, lessonId:target.l.id, exId:target.e.id, label:`${target.c.title} • Lesson ${target.l.num}`, title:`${target.l.num}. ${target.e.title}`, text:target.e.text, duration:target.e.duration, tip:target.e.tip });
+    });
+
+    // Review button
+    document.getElementById('rev-start-btn').addEventListener('click', () => {
+      const kMode = document.querySelector('input[name="rev-keys-mode"]:checked').value;
+      const mMode = document.querySelector('input[name="rev-method"]:checked').value;
+      let keys = [];
+      if (kMode === 'difficult') keys = getWeakKeys().map(w => w.key);
+      else if (kMode === 'studied') keys = Object.keys(state.keyStats).slice(0, 8);
+      else keys = document.getElementById('rev-custom-keys').value.toLowerCase().replace(/[^a-z0-9;,.]/g,'').split('');
+      if (!keys.length) keys = ['a','s','d','f','j','k','l'];
+      if (mMode === 'game') { activeGameTab = document.getElementById('rev-game-select').value; switchView('games'); }
+      else launchWeakKeyDrill(keys, mMode);
+    });
+
+    // Drill controls
+    document.getElementById('drill-back-btn').addEventListener('click', () => { stopDrillTimer(); switchView(drill.kind==='test'?'test':drill.kind==='review'?'review':drill.kind==='meter'?'meter':'studying'); });
+    document.getElementById('drill-pause-btn').addEventListener('click', toggleDrillPause);
+    document.getElementById('drill-resume-btn').addEventListener('click', toggleDrillPause);
+    document.getElementById('drill-finish-early-btn').addEventListener('click', () => drill.totalHits > 0 ? finishDrill() : showToast('Type at least one character first.'));
+    document.getElementById('drill-duration-override').addEventListener('change', (e) => {
+      const d = e.target.value === 'default' ? drill.baseDuration : parseInt(e.target.value,10);
+      drill.duration = d; drill.timeLeft = d; drill.elapsed = 0; drill.started = false; stopDrillTimer(); updateLiveMetrics();
+    });
+    document.getElementById('drill-text-card').addEventListener('click', () => document.getElementById('typing-input-capture').focus({preventScroll:true}));
+
+    // Results
+    document.getElementById('res-retry-btn').addEventListener('click', () => lastResult && startDrill(lastResult.cfg));
+    document.getElementById('res-next-btn').addEventListener('click', () => {
+      if (!lastResult || lastResult.kind !== 'course') { switchView('studying'); return; }
+      const all = getAllExercises(), idx = all.findIndex(x => x.ex.id === lastResult.exId);
+      if (idx !== -1 && idx + 1 < all.length) {
+        const n = all[idx+1]; activeCourseId = n.course.id; activeLessonId = n.lesson.id;
+        if (n.ex.isGuide) openGuideChapter(n.course, n.lesson, n.ex);
+        else startDrill({ kind:'course', courseId:n.course.id, lessonId:n.lesson.id, exId:n.ex.id, label:`${n.course.title} • Lesson ${n.lesson.num}`, title:`${n.lesson.num}. ${n.ex.title}`, text:n.ex.text, duration:n.ex.duration, tip:n.ex.tip });
+      } else switchView('studying');
+    });
+    document.getElementById('res-cert-btn').addEventListener('click', openCertificateModal);
+
+    // Test launch
+    document.getElementById('test-pass-limit').addEventListener('input', (e) => document.getElementById('test-pass-val').textContent = `${e.target.value} WPM`);
+    document.getElementById('start-test-btn').addEventListener('click', () => {
+      const isCustom = document.getElementById('custom-passage-radio').checked;
+      const text = isCustom ? document.getElementById('custom-test-text').value.trim() : (TEST_PASSAGES.find(p => p.id === selectedTestId) || TEST_PASSAGES[0]).text;
+      if (text.length < 15) { showToast('Enter at least 15 characters.'); return; }
+      const title = isCustom ? 'Custom Typing Test' : `Typing Test: ${(TEST_PASSAGES.find(p => p.id === selectedTestId) || TEST_PASSAGES[0]).title}`;
+      startDrill({ kind:'test', label:`Timed Test • ${Math.round(selectedTestDuration/60)} min`, title, text, duration:selectedTestDuration, passWpm:parseInt(document.getElementById('test-pass-limit').value,10), tip:'Aim for high accuracy to maximize Net WPM.' });
+    });
+
+    // Games wiring
+    document.getElementById('bub-start-btn').addEventListener('click', startBubbles);
+    document.getElementById('bub-overlay-btn').addEventListener('click', startBubbles);
+    document.getElementById('cl-start-btn').addEventListener('click', startClouds);
+    document.getElementById('cl-overlay-btn').addEventListener('click', startClouds);
+    document.getElementById('cl-input').addEventListener('input', (e) => {
+      if (!clState.running) return;
+      const val = e.target.value.trim().toLowerCase();
+      const idx = clState.clouds.findIndex(c => c.word === val);
+      if (idx !== -1) { clState.clouds.splice(idx,1); clState.score += val.length*10; clState.count++; e.target.value=''; playTone('pop'); document.getElementById('cl-score').textContent=clState.score; document.getElementById('cl-count').textContent=clState.count; }
+    });
+    document.getElementById('wt-start-btn').addEventListener('click', startWordTris);
+    document.getElementById('wt-overlay-btn').addEventListener('click', startWordTris);
+    document.getElementById('wt-input').addEventListener('input', (e) => {
+      if (!wtState.running) return;
+      const val = e.target.value.trim().toLowerCase();
+      const idx = wtState.words.findIndex(w => w.word === val);
+      if (idx !== -1) { wtState.words.splice(idx,1); wtState.score += val.length*10; wtState.count++; e.target.value=''; playTone('pop'); document.getElementById('wt-score').textContent=wtState.score; document.getElementById('wt-words').textContent=wtState.count; }
+    });
+    document.getElementById('abc-mode').addEventListener('change', initAbcSprint);
+    document.getElementById('abc-reset-btn').addEventListener('click', initAbcSprint);
+
+    // Statistics tabs & report
+    document.querySelectorAll('.tm-tab').forEach(tab => tab.addEventListener('click', () => {
+      activeStatsTab = tab.dataset.stab;
+      document.querySelectorAll('.tm-tab').forEach(t => t.classList.toggle('active', t.dataset.stab === activeStatsTab));
+      document.getElementById('stab-speed').classList.toggle('hidden', activeStatsTab !== 'speed');
+      document.getElementById('stab-accuracy').classList.toggle('hidden', activeStatsTab !== 'accuracy');
+    }));
+    document.getElementById('toggle-progress-report-btn').addEventListener('click', () => document.getElementById('progress-report-panel').classList.toggle('hidden'));
+    document.getElementById('stats-cert-btn').addEventListener('click', openCertificateModal);
+    document.getElementById('stats-export-btn').addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'})); a.download = 'typingmaster-pro-progress.json'; a.click();
+    });
+    document.getElementById('meter-train-btn').addEventListener('click', () => launchWeakKeyDrill(null, 'keyboard'));
+
+    // Settings
+    document.getElementById('set-goal-wpm').addEventListener('input', e => { state.settings.goalWpm = parseInt(e.target.value,10); document.getElementById('set-goal-wpm-val').textContent=state.settings.goalWpm; saveState(); updateHeaderAndSidebar(); });
+    document.getElementById('set-goal-acc').addEventListener('input', e => { state.settings.goalAcc = parseInt(e.target.value,10); document.getElementById('set-goal-acc-val').textContent=`${state.settings.goalAcc}%`; saveState(); updateHeaderAndSidebar(); });
+    document.getElementById('set-error-mode').addEventListener('change', e => { state.settings.errorMode = e.target.value; saveState(); });
+    document.getElementById('set-show-kb').addEventListener('change', e => { state.settings.showKeyboard = e.target.checked; saveState(); });
+    document.getElementById('set-show-hands').addEventListener('change', e => { state.settings.showHands = e.target.checked; saveState(); });
+    document.getElementById('set-sound').addEventListener('change', e => { state.settings.sound = e.target.checked; saveState(); applyTheme(); });
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      openModal(`<h3 class="text-lg font-extrabold text-red-600">Reset All Progress?</h3><p class="text-xs" style="color:var(--text-secondary);">Clears completed lessons, history, key stats, and bigram data.</p><div class="flex justify-end gap-2"><button id="m-c" class="px-4 py-2 rounded surface-alt text-xs font-bold cursor-pointer">Cancel</button><button id="m-r" class="px-4 py-2 rounded bg-red-600 text-white text-xs font-bold cursor-pointer">Reset</button></div>`);
+      document.getElementById('m-c').onclick = closeModal;
+      document.getElementById('m-r').onclick = () => { state.completedExercises={}; state.history=[]; state.keyStats={}; state.bigramStats={}; state.abcBestAz=null; state.abcBestZa=null; saveState(); updateHeaderAndSidebar(); closeModal(); showToast('Progress reset.'); };
+    });
+
+    // Global keyboard handler
+    document.addEventListener('keydown', (e) => {
+      const isModal = !document.getElementById('modal-overlay').classList.contains('hidden');
+      if (isModal) { if (e.key === 'Escape') closeModal(); return; }
+      if (activeView === 'drill' && drill.active) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === ' ' || e.key === 'Backspace' || e.key === 'Escape' || e.key.length === 1) { e.preventDefault(); handleDrillKey(e.key); }
+        return;
+      }
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (activeView === 'games') {
+        if (activeGameTab === 'bubbles' && bubState.running && e.key.length === 1) { e.preventDefault(); handleBubbleKey(e.key); }
+        if (activeGameTab === 'abc' && e.key.length === 1) { e.preventDefault(); handleAbcKey(e.key); }
+      }
+    });
+
+
+    // Guide / Tip chapter controls
+    document.getElementById('guide-back-btn').addEventListener('click', () => switchView('studying'));
+    document.getElementById('guide-prev-btn').addEventListener('click', () => {
+      if (!currentGuideCtx) return;
+      const all = getAllExercises();
+      const idx = all.findIndex(x => x.ex.id === currentGuideCtx.ex.id);
+      if (idx > 0) {
+        const p = all[idx - 1]; activeCourseId = p.course.id; activeLessonId = p.lesson.id;
+        if (p.ex.isGuide) openGuideChapter(p.course, p.lesson, p.ex);
+        else startDrill({ kind:'course', courseId:p.course.id, lessonId:p.lesson.id, exId:p.ex.id, label:`${p.course.title} • Lesson ${p.lesson.num}`, title:`${p.lesson.num}. ${p.ex.title}`, text:p.ex.text, duration:p.ex.duration, tip:p.ex.tip });
+      }
+    });
+    document.getElementById('guide-next-btn').addEventListener('click', () => {
+      if (!currentGuideCtx) return;
+      state.completedExercises[currentGuideCtx.ex.id] = { bestNet:0, bestGross:0, bestAcc:100, runs:1, guide:true };
+      saveState();
+      const all = getAllExercises();
+      const idx = all.findIndex(x => x.ex.id === currentGuideCtx.ex.id);
+      if (idx !== -1 && idx + 1 < all.length) {
+        const n = all[idx + 1]; activeCourseId = n.course.id; activeLessonId = n.lesson.id;
+        if (n.ex.isGuide) openGuideChapter(n.course, n.lesson, n.ex);
+        else startDrill({ kind:'course', courseId:n.course.id, lessonId:n.lesson.id, exId:n.ex.id, label:`${n.course.title} • Lesson ${n.lesson.num}`, title:`${n.lesson.num}. ${n.ex.title}`, text:n.ex.text, duration:n.ex.duration, tip:n.ex.tip });
+      } else switchView('studying');
+    });
+    window.addEventListener('load', () => { applyTheme(); updateHeaderAndSidebar(); renderStudying(); if (window.lucide) lucide.createIcons(); });
+  </script>
+</body>
+</html>
